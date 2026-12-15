@@ -23,6 +23,14 @@ Creating an instance:
       absolute path as `store` in the new `meals.toml`, creates no `store/`, and leaves the store
       folder unchanged. If that folder lacks `packages.toml` or `aisle.conf`, init exits nonzero,
       names what is missing, and changes nothing.
+- [ ] `--recipes <name>=<folder>`, which may be repeated, sets up recipe roots: the new `meals.toml`
+      lists each under `[recipe_roots]` with its absolute path, sets `import_root` to the first one
+      given, and `recipes/<name>` links to each folder. The folders are left unchanged. Without the
+      option, init succeeds and prints how to add roots in `meals.toml`.
+- [ ] Each of these `--recipes` mistakes exits nonzero with its own clear error and changes
+      nothing: no `=`, a name with characters other than letters, digits, `-` and `_`, a repeated
+      name, a path that is not a readable folder, and two folders that are the same or nested.
+- [ ] Init expands a leading `~` in the `--store` and `--recipes` paths.
 - [ ] `config/aisle.conf` is a link to the store's `aisle.conf` in both cases.
 - [ ] If `<dir>` is a file or a directory with any content, hidden files included, init exits
       nonzero with an error naming it and changes nothing.
@@ -34,13 +42,14 @@ Starter files:
       explain their format. `aisle.conf` has a starter set of store sections with common
       ingredients, and `pantry.conf` has a few common staples, including salt, black pepper,
       olive oil and water.
-- [ ] Every setting in `meals.toml` is commented out, except `store` when `--store` was given. The file parses as TOML as created and
+- [ ] Every setting in `meals.toml` is commented out, except those that `--store` and
+      `--recipes` set. The file parses as TOML as created and
       also with every setting uncommented. It includes a commented example of `[recipe_roots]`
       with two named folders, of `import_root` and of `store`.
-- [ ] A test runs the pinned `cook` on an instance made by init, with `recipes/family` linked to a
-      recipe folder outside it: the shopping list for a menu that names `./recipes/family/<recipe>`
-      omits a starter staple, puts a starter ingredient in its section, and CookCLI prints no
-      warning. The test covers a store made by init and one given with `--store`.
+- [ ] A test runs the pinned `cook` on an instance made by init, with `--recipes family=<folder>`:
+      the shopping list for a menu that names `./recipes/family/<recipe>` omits a starter staple,
+      puts a starter ingredient in its section, and CookCLI prints no warning. The test covers a
+      store made by init and one given with `--store`.
 
 Finding the instance:
 - [ ] The first init records the absolute path as the default instance, in a TOML file under
@@ -57,15 +66,17 @@ Finding the instance:
 
 Docs:
 - [ ] `docs/design.md` describes instances, recipe roots and store folders as decided below: what
-      each holds, how an instance is found, named roots, the links, recipe names, the import
-      target and the `store` setting. § 4 lists `meals init <dir>` and the planned `--home` and `import --to`.
+      each holds, how an instance is found, named roots, the links, recipe names, the import target
+      and the `store` setting. § 4 lists `meals init <dir>` with its options and the planned
+      `--home` and `import --to`.
 - [ ] `docs/requirements.md` states the same split and no longer says that one data folder holds
       everything.
 - [ ] `.claude/docs/cookcli-contract.md` records the CookCLI facts in Notes.
 - [ ] No doc says that `meals` runs git or keeps a history of the data, except past entries in
       `docs/decisions.md`.
-- [ ] `docs/decisions.md` gains an entry for the split into instance, recipe roots and store (replacing the single data folder in
-      D16) and one for dropping git (replacing the git parts of D3, D6 and D16), with reasons.
+- [ ] `docs/decisions.md` gains an entry for the split into instance, recipe roots and store
+      (replacing the single data folder in D16) and one for dropping git (replacing the git parts
+      of D3, D6 and D16), with reasons.
 
 ## Decisions
 - Data is split three ways (user, 2026-12-14). An instance holds settings, diet rules, staples,
@@ -82,6 +93,11 @@ Docs:
   a relative path is relative to the instance.
 - `config/aisle.conf` is a link so that `cook server` and `cook doctor`, which look only there, see
   the shared aisles.
+- `meals init` takes the recipe roots as options (user, 2026-12-14): otherwise every account would
+  have to edit `meals.toml` before it could plan anything. The first root given becomes
+  `import_root`, because it needs some default and the user controls the order.
+- Root names are limited to letters, digits, `-` and `_`: they are folder names, TOML keys and part
+  of CookCLI references.
 - `meals` links each root at `recipes/<name>` in the instance, because CookCLI needs one tree.
 - A recipe's full name is `<root>/<path in the root>`. Saved menus and feedback use it. The plan
   file uses the short file name while that is unique; an ambiguous short name is an error that
@@ -138,6 +154,11 @@ Docs:
 - Files that place `packages.toml` or `aisle.conf` in `config/`: `docs/design.md` (§ 2, § 3
   `config.py` row) and `docs/requirements.md` (Recipe collection, Ingredient / package catalog,
   Deployment & storage).
+- In `meals.toml`, `store` and `import_root` must come before the first table header, or TOML reads
+  them as keys of that table.
+- Not every shell expands `~` in `--recipes family=~/recipes`, so init does it.
+- M1 reads `[recipe_roots]` from a hand-edited file and needs the same name and overlap checks, so
+  put them in importable functions.
 - Ship the templates as package data so an installed `meals` finds them.
 - The setting names and values come from `docs/design.md` § 2, plus `[recipe_roots]`,
   `import_root` and `store`. `docs/roadmap.md` M1 requires a

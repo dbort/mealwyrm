@@ -24,7 +24,7 @@ and `meals init <dir>` creates an instance.
 - Recipe roots: read `[recipe_roots]`, keep the links under `recipes/` in step with it, and
   resolve short and full recipe names. Errors CookCLI would not report: a missing or unreadable
   root (it skips dangling links silently), and roots that overlap, which would list every recipe
-  twice. Decide what happens to old menus when a root is renamed or removed.
+  twice. Reuse the checks behind `meals init --recipes`. Decide what happens to old menus when a root is renamed or removed.
 - Store folder: read `store`, and keep the `config/aisle.conf` link in step with it. A missing
   folder or file is an error.
 - Keep caches in the instance, never in a recipe root: roots are shared and may be read-only.
