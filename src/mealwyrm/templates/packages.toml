@@ -1,0 +1,17 @@
+# Package sizes, in TOML (https://toml.io): one section per ingredient, named as in
+# aisle.conf. An ingredient without a section is bought in the exact amount needed.
+#
+# Amounts are written "<number>%<unit>". Put quotes around a name with spaces, as in
+# ["sour cream"]. To use the example, remove the "#" from its lines.
+#
+#   packages    the sizes the store sells
+#   each, cup   what one item or one cup weighs, for recipes that count or measure
+#   keeps_days  days until it spoils after you buy it
+#   contains    categories for diet rules, such as "meat", "gluten" or "shellfish"
+
+#[carrots]
+#packages = ["1%lb", "2%lb"]
+#each = "60%g"
+#cup = "130%g"
+#keeps_days = 21
+#contains = []

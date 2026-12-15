@@ -214,3 +214,27 @@ Each entry: question → answer → rationale/implications. Newest at the bottom
 - Renamed from `meals` before any data directory existed, so nothing needs migrating. The command,
   Python package, config file, environment variable and config folder all use the new name.
 - Entries above use the new name throughout. Completed task files and older commits keep `meals`.
+
+## D21: Instance, recipe roots and store folder (2026-12-14)
+- **Replaces** the single data folder in D16. Everything still runs on the server.
+- **Decision:** an instance holds one household's or account's settings, menus and ratings. Recipes
+  live in named recipe roots outside it. Package sizes and aisles live in a store folder, which is
+  inside the instance unless it is shared. Layout and rules: `design.md` § 2.
+- **Why:** the three have different owners. Several accounts can cook from the same recipes, and a
+  root may be someone else's repository, so `mealwyrm` writes only imported recipes there. Package
+  sizes and aisles depend on where people shop, not on who they are.
+- **One store folder per instance, no overrides:** there is one place to correct a wrong size.
+- **Roots have names** because menus store them: a folder can then move without breaking old menus.
+- **A recorded default instance**, rather than only an environment variable: `ssh server mealwyrm
+  plan` often does not load the shell profile.
+- **`mealwyrm init` refuses a directory with content** instead of filling in missing files: the
+  rule is simple and can never overwrite anything.
+
+## D22: No git in the data (2026-12-14)
+- **Replaces** the git parts of D3, D6 and D16: `mealwyrm` never runs git and keeps no history of
+  the data.
+- **Why:** git was chosen to sync recipes between machines, and D16 removed that need by keeping
+  everything on one server. No planned feature reads the history, and it would sit on the same disk
+  as the data, so it is a weak backup.
+- **Implications:** backup is left to the server. A recipe root may be a git repository, which the
+  user manages. Commands must not overwrite data silently, because no history can restore it.

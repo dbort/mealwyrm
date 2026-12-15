@@ -15,74 +15,74 @@ milestone M0.
 ## Must Have
 
 Creating an instance:
-- [ ] `mealwyrm init <dir>` creates `config/` (with `mealwyrm.toml` and `pantry.conf`), `menus/`,
+- [x] `mealwyrm init <dir>` creates `config/` (with `mealwyrm.toml` and `pantry.conf`), `menus/`,
       `feedback/` and `staging/`, prints the absolute path, and exits 0. `<dir>` may be missing
       (parents are created) or an existing empty directory.
-- [ ] Without `--store`, init also creates a store folder, `store/` inside the instance, with
+- [x] Without `--store`, init also creates a store folder, `store/` inside the instance, with
       starter `packages.toml` and `aisle.conf`.
-- [ ] `mealwyrm init <dir> --store <store dir>` uses an existing store folder: it records the
+- [x] `mealwyrm init <dir> --store <store dir>` uses an existing store folder: it records the
       absolute path as `store` in the new `mealwyrm.toml`, creates no `store/`, and leaves the
       store folder unchanged. If `packages.toml` or `aisle.conf` is missing there or unreadable,
       init exits nonzero, names the file, and changes nothing.
-- [ ] `--recipes <name>=<folder>`, which may be repeated, sets up recipe roots: the new
+- [x] `--recipes <name>=<folder>`, which may be repeated, sets up recipe roots: the new
       `mealwyrm.toml` lists each under `[recipe_roots]` with its absolute path, sets `import_root`
       to the first one given, and `recipes/<name>` in the instance is a link to each folder. The
       folders are left unchanged. Init prints which root imports will go to.
-- [ ] Without `--recipes`, init creates no `recipes/` and prints how to add roots in
+- [x] Without `--recipes`, init creates no `recipes/` and prints how to add roots in
       `mealwyrm.toml`. In no case does init create a place for recipe files inside the instance.
-- [ ] Each of these `--recipes` mistakes exits nonzero with its own clear error and changes
+- [x] Each of these `--recipes` mistakes exits nonzero with its own clear error and changes
       nothing: no `=`, a name with characters other than letters, digits, `-` and `_`, a repeated
       name, a path that is not a readable folder, two folders that are the same or nested, and a
       folder that contains the new instance or is inside it.
-- [ ] Init expands a leading `~` in the `--store` and `--recipes` paths.
-- [ ] `config/aisle.conf` is a link to the store's `aisle.conf`, with or without `--store`. After an
+- [x] Init expands a leading `~` in the `--store` and `--recipes` paths.
+- [x] `config/aisle.conf` is a link to the store's `aisle.conf`, with or without `--store`. After an
       instance with its own `store/` is moved, the link still works.
-- [ ] If `<dir>` is a file or a directory with any content, hidden files included, init exits
+- [x] If `<dir>` is a file or a directory with any content, hidden files included, init exits
       nonzero with an error naming it and changes nothing.
-- [ ] If init fails at any point, it exits nonzero with a clear message, and `<dir>` and the
+- [x] If init fails at any point, it exits nonzero with a clear message, and `<dir>` and the
       recorded default are as they were, so the same command can be rerun.
 
 Starter files:
-- [ ] The files init creates (`mealwyrm.toml` and `pantry.conf`, plus `packages.toml` and
+- [x] The files init creates (`mealwyrm.toml` and `pantry.conf`, plus `packages.toml` and
       `aisle.conf` when it creates the store) have short comments that explain their format.
       `aisle.conf` has a starter set of store sections with common ingredients, and `pantry.conf`
       has a few common staples, including salt, black pepper, olive oil and water.
-- [ ] Every setting in `mealwyrm.toml` is commented out, except those that `--store` and `--recipes`
+- [x] Every setting in `mealwyrm.toml` is commented out, except those that `--store` and `--recipes`
       set. Each of `store`, `import_root` and `[recipe_roots]` that no option set appears as a
       commented example instead, with two named folders under `[recipe_roots]`. With any
       combination of options, the file parses as TOML as created and also with every setting
       uncommented.
-- [ ] A test runs the pinned `cook` on an instance made by init, with `--recipes family=<folder>`:
+- [x] A test runs the pinned `cook` on an instance made by init, with `--recipes family=<folder>`:
       the shopping list for a menu that names `./recipes/family/<recipe>` omits a starter staple,
       puts a starter ingredient in its section, and CookCLI prints no warning. The test covers a
       store made by init and one given with `--store`.
 
 Finding the instance:
-- [ ] The first init records the absolute path as the default instance, in a TOML file under
+- [x] The first init records the absolute path as the default instance, in a TOML file under
       `$XDG_CONFIG_HOME/mealwyrm/`, or `~/.config/mealwyrm/` when that variable is unset or empty.
-- [ ] A later init creates its instance and leaves the default unchanged. It prints the default,
+- [x] A later init creates its instance and leaves the default unchanged. It prints the default,
       the file that records it, and that `$MEALWYRM_HOME` selects another instance. If the recorded
       default no longer exists, the new instance becomes the default and init says so. If the
       recording file is malformed, init exits nonzero, names it, and changes nothing.
-- [ ] One function returns the instance for later commands: an explicitly passed directory, then
+- [x] One function returns the instance for later commands: an explicitly passed directory, then
       `$MEALWYRM_HOME` when set and not empty, then the recorded default. Each of these is a
       distinct clear error: none is set (it says to run `mealwyrm init`), the chosen directory does
       not exist, it is not an instance (no `config/mealwyrm.toml`), and the recording file is
       malformed.
-- [ ] When `$MEALWYRM_HOME` is set to a different directory, init still succeeds and prints that
+- [x] When `$MEALWYRM_HOME` is set to a different directory, init still succeeds and prints that
       later commands will use `$MEALWYRM_HOME` instead of the new instance.
 
 Docs:
-- [ ] `docs/design.md` describes instances, recipe roots and store folders as decided below: what
+- [x] `docs/design.md` describes instances, recipe roots and store folders as decided below: what
       each holds, how an instance is found, named roots, the links, recipe names, the import target
       and the `store` setting. § 4 lists `mealwyrm init <dir>` with its options and the planned
       `--home` and `import --to`.
-- [ ] `docs/requirements.md` states the same split and no longer says that one data folder holds
+- [x] `docs/requirements.md` states the same split and no longer says that one data folder holds
       everything.
-- [ ] `.claude/docs/cookcli-contract.md` records the CookCLI facts in Notes.
-- [ ] No doc says that `mealwyrm` runs git or keeps a history of the data, except past entries in
+- [x] `.claude/docs/cookcli-contract.md` records the CookCLI facts in Notes.
+- [x] No doc says that `mealwyrm` runs git or keeps a history of the data, except past entries in
       `docs/decisions.md`.
-- [ ] `docs/decisions.md` gains an entry for the split into instance, recipe roots and store
+- [x] `docs/decisions.md` gains an entry for the split into instance, recipe roots and store
       (replacing the single data folder in D16) and one for dropping git (replacing the git parts
       of D3, D6 and D16), with reasons.
 
@@ -183,7 +183,15 @@ Docs:
   once those exist.
 - `mealwyrm` with no subcommand prints help and exits 0 today; keep that.
 - Tests set `HOME`, `XDG_CONFIG_HOME` and `MEALWYRM_HOME` so they never touch the real ones.
+- 2026-12-14, deviation: init fills the directory in place and removes what it made on failure,
+  instead of renaming a temporary sibling. Renaming over an existing empty directory strands a
+  shell that is in it (`mealwyrm init .`), fails on a mount point, and needs a writable parent.
 
 ## Checklist
+- [x] Instance lookup and default record (`instance.py`), root checks (`roots.py`)
+- [x] Starter templates as package data
+- [x] `mealwyrm init` (`init.py`, `cli.py`)
+- [x] Tests, including the pinned `cook` on a created instance
+- [x] Docs: design, requirements, decisions, CookCLI contract, `CLAUDE.md`
 
 ## Review log

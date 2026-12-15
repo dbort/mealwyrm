@@ -1,0 +1,53 @@
+# Settings for this mealwyrm instance, in TOML (https://toml.io).
+#
+# A line that starts with "#" and no space is a setting at its default or an example
+# value. Remove the "#" to change it. A setting below a [section] line works only if
+# that line has no "#" either.
+#
+# Paths may start with "~". A relative path is relative to the instance, the directory
+# that holds config/.
+
+# The folder with packages.toml and aisle.conf, which several instances can share.
+# Unset means store/ in this instance.
+$store
+
+# The recipe root that imports are saved to. Not needed when there is only one root.
+$import_root
+
+# Number of people each dinner is for.
+#people = 2
+
+# Do not repeat a recipe cooked within this many weeks.
+#recency_weeks = 3
+
+# Longest cooking time on a weeknight, and the days that are not weeknights.
+#weeknight_max_minutes = 45
+#weekend_days = ["sat", "sun"]
+
+# Most batches (cook once, eat leftovers later) to suggest per week.
+#batch_cap_per_week = 1
+
+# Days a cooked batch keeps.
+#leftover_keep_days = 4
+
+# An ingredient that keeps at least this many days never counts as waste.
+#perishable_horizon_days = 7
+
+# The command that turns an imported recipe into Cooklang.
+#llm_command = "claude -p --output-format json"
+
+# Address of `cook server`, for recipe links in the weekly note.
+#cook_server_url = "http://server:9080"
+
+# Recipe folders, each with a name of letters, digits, "-" and "_". Subfolders are
+# searched. Menus refer to recipes by this name, so a folder can move.
+$recipe_roots
+
+# Diet rules for the whole household. Categories are the `contains` values in
+# packages.toml. Excluded items never appear; disliked ones count against a plan by
+# dislike_penalty.
+#[diet]
+#exclude_ingredients = []
+#exclude_categories = []
+#dislike_ingredients = []
+#dislike_penalty = 0.5
