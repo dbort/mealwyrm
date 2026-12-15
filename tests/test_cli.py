@@ -2,18 +2,18 @@ from importlib.metadata import version
 
 import pytest
 
-from meals.cli import main
+from mealwyrm.cli import main
 
 
 def test_version_is_the_package_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         main(["--version"])
     assert exit_info.value.code == 0
-    assert capsys.readouterr().out == f"meals {version('meals')}\n"
+    assert capsys.readouterr().out == f"mealwyrm {version('mealwyrm')}\n"
 
 
 def test_help(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         main(["--help"])
     assert exit_info.value.code == 0
-    assert "usage: meals" in capsys.readouterr().out
+    assert "usage: mealwyrm" in capsys.readouterr().out

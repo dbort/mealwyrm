@@ -1,4 +1,4 @@
-"""Pins the CookCLI JSON that `meals` reads.
+"""Pins the CookCLI JSON that `mealwyrm` reads.
 
 The shapes are described in .claude/docs/cookcli-contract.md.
 """

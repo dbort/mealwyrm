@@ -140,7 +140,7 @@ Each entry: question → answer → rationale/implications. Newest at the bottom
   stale (e.g. months old).
 - Doubles as actual-cooked correction: `missed` ⇒ long-keeping ingredients → "probably have";
   perishables assumed spoiled.
-- Ad-hoc: `meals rate <recipe> <1-5> ["note"]`.
+- Ad-hoc: `mealwyrm rate <recipe> <1-5> ["note"]`.
 - Storage: separate per-week TOML feedback log next to that week's `.menu`; recipe files stay
   content-only. Hidden backend storage.
 - Planner use deferred (ideas: prefer high-rated, exclude ≤2, surface notes in output).
@@ -165,7 +165,7 @@ Each entry: question → answer → rationale/implications. Newest at the bottom
 
 ## D16: Deployment & sync (2026-12-13), ✅ DECIDED: B (server-only)
 - Everything (CLI, data folder, `cook server`) runs on the user's **Linux server**; used over
-  **SSH** (`ssh -t server meals plan` opens `$EDITOR` there).
+  **SSH** (`ssh -t server mealwyrm plan` opens `$EDITOR` there).
 - Single copy of data ⇒ **no sync logic**. Git is kept only as hidden history/backup
   (auto-commit after mutating commands).
 - Getting the note to the laptop/vault: pipe stdout over SSH, or `--out-dir` pointing at a
@@ -206,6 +206,11 @@ Each entry: question → answer → rationale/implications. Newest at the bottom
 - **Found** while pinning CookCLI (task-001): it never converts units, and `cook doctor validate`
   misses several mistakes that corrupt amounts, such as an unclosed brace. Details:
   `.claude/docs/cookcli-contract.md`.
-- **Implications:** our code converts units, and a recipe validator shared by `meals check` and
+- **Implications:** our code converts units, and a recipe validator shared by `mealwyrm check` and
   import adds checks for those mistakes to `cook doctor validate --strict`. This extends the
   validation in D5 and D17.
+
+## D20: The project is named mealwyrm (2026-12-14)
+- Renamed from `meals` before any data directory existed, so nothing needs migrating. The command,
+  Python package, config file, environment variable and config folder all use the new name.
+- Entries above use the new name throughout. Completed task files and older commits keep `meals`.

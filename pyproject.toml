@@ -1,5 +1,5 @@
 [project]
-name = "meals"
+name = "mealwyrm"
 version = "0.1.0"
 description = "Plan a week of dinners that uses up what you buy"
 license = { file = "LICENSE" }
@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
-meals = "meals.cli:main"
+mealwyrm = "mealwyrm.cli:main"
 
 [dependency-groups]
 dev = ["mypy", "pytest", "ruff"]

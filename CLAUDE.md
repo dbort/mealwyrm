@@ -1,6 +1,6 @@
 # Agent Instructions
 
-`meals` is a personal command-line meal planner for one household. It plans a
+`mealwyrm` is a personal command-line meal planner for one household. It plans a
 week of dinners for a given number of people, picks recipes that together use up
 ingredients sold in larger packages (minimizing spoiled leftovers), and renders a
 Markdown note with the plan and an aisle-grouped shopping list. Recipes are

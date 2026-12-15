@@ -2,7 +2,7 @@
 """Install the pinned CookCLI release into the repo.
 
 To upgrade, change VERSION and the checksums in ASSETS, then run `tools/check`: the
-contract tests show whether the JSON that `meals` reads has changed.
+contract tests show whether the JSON that `mealwyrm` reads has changed.
 """
 
 import argparse

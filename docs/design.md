@@ -8,7 +8,7 @@ defines them; from then on, code owns each value and this doc names where it liv
 
 ```
 laptop ──ssh -t──▶ server
-                    ├─ meals (Python CLI, our code)
+                    ├─ mealwyrm (Python CLI, our code)
                     │    ├─ calls ─▶ cook (CookCLI, pinned)      parse/scale/list/aisle/doctor
                     │    ├─ calls ─▶ llm_command (claude -p)     import only
                     │    └─ calls ─▶ git                         hidden auto-commit
@@ -24,10 +24,10 @@ accepts several mistakes silently.
 ## 2. Data directory layout
 
 ```
-meals-data/                     # git repo, path set by $MEALS_HOME or config
+mealwyrm-data/                     # git repo, path set by $MEALWYRM_HOME or config
   recipes/*.cook                # Cooklang, one recipe per file (slug filenames)
   config/
-    meals.toml                  # ours: settings (below)
+    mealwyrm.toml                  # ours: settings (below)
     packages.toml               # ours: package catalog
     aisle.conf                  # CookCLI: store sections + synonyms (canonical names)
     pantry.conf                 # CookCLI: staples list + [leftovers] (carryover, dated)
@@ -36,7 +36,7 @@ meals-data/                     # git repo, path set by $MEALS_HOME or config
   staging/                      # bulk-import drafts awaiting review
 ```
 
-### `config/meals.toml` (initial keys)
+### `config/mealwyrm.toml` (initial keys)
 ```toml
 people = 2
 recency_weeks = 3
@@ -64,12 +64,12 @@ keeps_days = 21
 contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 ```
 
-## 3. Python package layout (`meals/`)
+## 3. Python package layout (`mealwyrm/`)
 
 | Module | Responsibility |
 |---|---|
 | `cli.py` | argparse entry point; subcommands below |
-| `config.py` | load/validate `meals.toml`, `packages.toml` (tomllib; tomlkit for writes) |
+| `config.py` | load/validate `mealwyrm.toml`, `packages.toml` (tomllib; tomlkit for writes) |
 | `cookcli.py` | the ONLY place that runs `cook`; typed wrappers + JSON parsing |
 | `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime; the recipe validator shared by `check` and `import` |
 | `units.py` | quantity parsing (`400%g`), conversion of CookCLI's unnormalized amounts to a package's unit, using catalog `each`/`cup` |
@@ -94,13 +94,13 @@ External binaries: CookCLI (pinned version, installed by a setup script), git, `
 ## 4. Commands
 
 ```
-meals plan [--people N] [--week YYYY-MM-DD] [--out-dir DIR]   # editor loop → .menu + note
-meals import <url|file|-> [--manual]                            # single import, editor review
-meals import --bulk <file-of-urls|dir>                          # fast-follow: drafts → staging/
-meals review                                                    # fast-follow: walk staging/ drafts
-meals rate <recipe> <1-5> ["note"]
-meals check                                                     # recipe validator + catalog checks
-meals note [--week ...] [--out-dir DIR]                         # re-render an accepted week
+mealwyrm plan [--people N] [--week YYYY-MM-DD] [--out-dir DIR]   # editor loop → .menu + note
+mealwyrm import <url|file|-> [--manual]                            # single import, editor review
+mealwyrm import --bulk <file-of-urls|dir>                          # fast-follow: drafts → staging/
+mealwyrm review                                                    # fast-follow: walk staging/ drafts
+mealwyrm rate <recipe> <1-5> ["note"]
+mealwyrm check                                                     # recipe validator + catalog checks
+mealwyrm note [--week ...] [--out-dir DIR]                         # re-render an accepted week
 ```
 
 ## 5. The planner (the novel part)
@@ -156,7 +156,7 @@ Errors (each with line number, re-shown as `# ERROR:` comments at top): unknown 
 ingredient, ≠7 night lines, `leftovers` before its cook night / beyond keep window / exceeding
 portions, malformed token, edited header/section markers, package line for ingredient not in list.
 
-## 7. Weekly flow (`meals plan`)
+## 7. Weekly flow (`mealwyrm plan`)
 1. Load config, recipes, catalog, carryover (drop expired), history.
 2. If last accepted week is recent and has no feedback: include "Last time" section.
 3. Plan → render file → editor loop (§6). Changes ⇒ apply ops via `model.py` → re-plan open
@@ -165,7 +165,7 @@ portions, malformed token, edited header/section markers, package line for ingre
    `cook shopping-list` (JSON) on the menu with a staples-only pantry → `shopping.py` →
    `render.py` → stdout / `--out-dir`; `store.py` commit.
 
-## 8. Import flow (`meals import`)
+## 8. Import flow (`mealwyrm import`)
 1. Extract: URL → fetch + `recipe-scrapers` (`wild_mode` fallback → raw text). File/stdin → pass.
 2. Prompt (`ingest/prompt.md`): Cooklang rules (from cooklang.org/llms.txt), existing catalog
    names + aisle sections + tags, required JSON output:
@@ -180,7 +180,7 @@ portions, malformed token, edited header/section markers, package line for ingre
 6. Write files, commit.
 
 Bulk (fast-follow): run steps 1–4 for each source into `staging/` (dedupe proposed catalog entries
-across drafts); `meals review` walks drafts one at a time (resumable).
+across drafts); `mealwyrm review` walks drafts one at a time (resumable).
 
 ## 9. Testing
 - **CookCLI contract tests**: run pinned `cook` against fixture recipes; assert JSON shape
