@@ -65,5 +65,11 @@ before any code depends on them.
 - Suggested layout: `src/meals/` package with a `meals` console script in `pyproject.toml`.
 
 ## Checklist
+- [x] Probe CookCLI's JSON, menus, pantry and server URLs
+- [x] Fixture data directory and contract tests
+- [x] Package, stub CLI and tool configuration
+- [x] CookCLI installer with tests
+- [x] `tools/check` with tests
+- [x] Contract doc, `docs/design.md` § 10
 
 ## Review log

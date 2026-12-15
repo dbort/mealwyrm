@@ -70,7 +70,7 @@ contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 | `config.py` | load/validate `meals.toml`, `packages.toml` (tomllib; tomlkit for writes) |
 | `cookcli.py` | the ONLY place that runs `cook`; typed wrappers + JSON parsing |
 | `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime |
-| `units.py` | quantity parsing (`400%g`), conversion to a package's unit using CookCLI-normalized amounts + catalog `each`/`cup` |
+| `units.py` | quantity parsing (`400%g`), conversion of CookCLI's unnormalized amounts to a package's unit, using catalog `each`/`cup` |
 | `catalog.py` | package lookup, best package combo for a need, `contains`, keeps_days |
 | `waste.py` | waste score for a set of (recipe, servings) |
 | `planner.py` | constraint filtering + local search; UI-independent |
@@ -169,8 +169,8 @@ portions, malformed token, edited header/section markers, package line for ingre
    `{ "slug", "cook": "<.cook text>", "catalog": {<new entries TOML>}, "aisle": {...} }`.
 3. Run `llm_command` (stdin prompt; images/PDFs via file path + narrowly allowed Read tool) or
    `--manual` (print prompt, read pasted reply).
-4. Validate: `cook doctor validate` on a temp dir + catalog coverage + TOML parse. One retry with
-   errors appended.
+4. Validate: `cook` on a temp dir (which command: `.claude/docs/cookcli-contract.md` § General)
+   + catalog coverage + TOML parse. One retry with errors appended.
 5. Review in editor: recipe text + proposed catalog/aisle entries in one file; strict re-validate.
 6. Write files, commit.
 
@@ -188,11 +188,8 @@ across drafts); `meals review` walks drafts one at a time (resumable).
 - Fixture data repo with ~10 recipes + catalog under `tests/fixtures/`.
 
 ## 10. Open implementation questions
-- Exact CookCLI JSON shapes for `recipe` and `shopping-list` (inspect pinned version in M0).
-- Does `cook shopping-list` accept a `.menu` + `-f json` in the pinned version with scaling refs?
-- Does CookCLI expose unit-normalized amounts, or do we normalize ourselves (`units.py`)?
+- CookCLI's JSON shapes, `.menu` support, units, server URLs and `pantry.conf` rules are
+  settled in `.claude/docs/cookcli-contract.md`.
 - `claude -p` with Pro login: reading images/PDFs; JSON output wrapper format; timeouts.
-- Recipe slugs: filename = slug; how `cook server` URLs map to them (for links).
-- Carryover in `pantry.conf`: section naming and whether CookCLI tolerates extra attributes.
 - Plan file: allow day labels as comments for readability (e.g. `keep x  # Mon`), regenerated,
   ignored by parser?
