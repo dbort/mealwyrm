@@ -89,3 +89,7 @@ before any code depends on them.
 - **N1: "No warning from any `cook` command" is false for missing `servings`** (`.claude/docs/cookcli-contract.md:24`): `cook shopping-list` warns on a menu that scales such a recipe.
 - **N2: The architecture diagram still lists `doctor` among the `cook` calls** (`docs/design.md:12`): settle together with F1.
 - **N3: One rewritten bullet is not wrapped** (`docs/requirements.md:167`).
+
+### Round 4: APPROVED
+- **N1: One rewritten line is not wrapped** (`docs/design.md:176`).
+- **N2: `--strict` does not catch a menu reference that cannot be scaled** (`.claude/docs/cookcli-contract.md:17`): it exits 0 on a menu that scales a recipe without `servings`, and on `{8 servings}`. Only `cook shopping-list` warns, and the recipe's name replaces its ingredients on the list.
