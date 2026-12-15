@@ -8,13 +8,10 @@ Open milestones, in build order. Format and update rules: `.claude/docs/pipeline
 Goal: a Python project with a real merge gate, a pinned CookCLI, and a data directory the
 tool can create and commit to.
 
-**Status:** Tasks task-001
+**Status:** Tasks task-001, task-002
 
 - [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
-
-Scope not yet covered by a task:
-- `meals init`: create an empty data directory (layout in `design.md` § 2) as a git repo.
-- `store.py`: hidden auto-commit after mutating commands.
+- [ ] task-002: `meals init` and the hidden auto-commit
 
 **Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
 and `meals init <dir>` creates a committed data directory.
@@ -24,6 +21,8 @@ and `meals init <dir>` creates a committed data directory.
 **Status:** Planned
 
 - Load and validate `meals.toml` and `packages.toml`.
+- Test that the settings commented out in the `meals.toml` starter file match the defaults in
+  code: the two would otherwise drift apart silently.
 - `meals check`: the recipe validator plus catalog coverage of every recipe ingredient. The
   validator is `cook doctor validate --strict` (the flag makes errors fail) plus our own checks
   for the mistakes it misses (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts
