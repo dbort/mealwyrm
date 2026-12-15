@@ -11,34 +11,34 @@ Goal: a Python project with a real merge gate, a pinned CookCLI, and an instance
 **Status:** Tasks task-001, task-002
 
 - [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
-- [ ] task-002: create an instance with `meals init`, separate from recipes and store data
+- [ ] task-002: create an instance with `mealwyrm init`, separate from recipes and store data
 
 **Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
-and `meals init <dir>` creates an instance.
+and `mealwyrm init <dir>` creates an instance.
 
 ## M1: Check
 
 **Status:** Planned
 
-- Load and validate `meals.toml` and `packages.toml`. Add the `--home <dir>` option.
-- Recipe roots: read `[recipe_roots]`, keep the links under `recipes/` in step with it (`meals
+- Load and validate `mealwyrm.toml` and `packages.toml`. Add the `--home <dir>` option.
+- Recipe roots: read `[recipe_roots]`, keep the links under `recipes/` in step with it (`mealwyrm
   init` creates no `recipes/` when it is given no roots), and resolve short and full recipe names.
   Errors CookCLI would not report: a missing or unreadable root (it skips dangling links silently),
-  and roots that overlap, which would list every recipe twice. Reuse the checks behind `meals init
-  --recipes`. Decide what happens to old menus when a root is renamed or removed.
+  and roots that overlap, which would list every recipe twice. Reuse the checks behind `mealwyrm
+  init --recipes`. Decide what happens to old menus when a root is renamed or removed.
 - Store folder: read `store`, and keep the `config/aisle.conf` link in step with it. A missing
   folder or file is an error.
 - Keep caches in the instance, never in a recipe root: roots are shared and may be read-only.
 - Decide how to support recipes that reference a neighbor as `@./x`. They work in their own
   repository but fail through a link, and one such recipe fails the whole shopping list.
-- Test that the settings commented out in the `meals.toml` starter file match the defaults in
+- Test that the settings commented out in the `mealwyrm.toml` starter file match the defaults in
   code: the two would otherwise drift apart silently.
-- `meals check`: the recipe validator plus catalog coverage of every recipe ingredient. The
+- `mealwyrm check`: the recipe validator plus catalog coverage of every recipe ingredient. The
   validator is `cook doctor validate --strict` (the flag makes errors fail) plus our own checks
   for the mistakes it misses (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts
   silently). M3 reuses it.
 
-**Done when:** `meals check` reports each class of problem in a fixture instance.
+**Done when:** `mealwyrm check` reports each class of problem in a fixture instance.
 
 ## M2: Shopping list from a hand-written menu
 
@@ -85,7 +85,7 @@ and `meals init <dir>` creates an instance.
   `llm_command`, `--manual`, validation with one retry, review in `$EDITOR`.
 - Verify early that `claude -p`, logged in with a Pro plan, can read image and PDF files.
 
-**Done when:** `meals import` adds a valid recipe and catalog entries from each source type,
+**Done when:** `mealwyrm import` adds a valid recipe and catalog entries from each source type,
 tested with a fake `llm_command`.
 
 ## M4: Bulk import and review
@@ -94,8 +94,8 @@ Fast-follow to M3, needed to seed the recipe collection before real use.
 
 **Status:** Planned
 
-- `meals import --bulk` drafts into `staging/` with proposed catalog entries deduplicated.
-- `meals review` walks drafts one at a time and can resume.
+- `mealwyrm import --bulk` drafts into `staging/` with proposed catalog entries deduplicated.
+- `mealwyrm review` walks drafts one at a time and can resume.
 
 **Done when:** a list of URLs becomes reviewed recipes in one resumable session.
 
@@ -115,7 +115,7 @@ than its greedy start.
 **Status:** Planned
 
 - `model.py` plan operations, `planfile.py` strict parser and renderer, generic `editor.py`
-  loop, `meals plan` writing `.menu` and the note.
+  loop, `mealwyrm plan` writing `.menu` and the note.
 
 **Done when:** golden tests cover every plan-file error class and the accept and abort paths.
 
@@ -130,7 +130,7 @@ than its greedy start.
 **Status:** Planned
 
 - `pantry.py` carryover with expiry, the "Probably have" section, the "Last time" section,
-  `meals rate`.
+  `mealwyrm rate`.
 
 ## M9: Polish
 

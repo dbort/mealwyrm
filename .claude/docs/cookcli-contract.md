@@ -1,6 +1,6 @@
 # CookCLI contract
 
-What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. The pin is
+What `mealwyrm` may rely on from the `cook` binary, observed with CookCLI 0.43.0. The pin is
 `VERSION` in `tools/install_cookcli.py`; re-check this file when it changes.
 `tests/test_cookcli_contract.py` pins the JSON shapes, using the data directory in
 `tests/fixtures/data/`.

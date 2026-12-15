@@ -16,7 +16,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ **Ingestion** is done by an agent/LLM: input is a URL, PDF, or free text, and output is the
   canonical recipe format.
 - ✅ Import sources: URL, cookbook-page photo, PDF, pasted text (stdin). Command:
-  `meals import <url|file|->`.
+  `mealwyrm import <url|file|->`.
 - ✅ Pipeline: extract (URL via `recipe-scrapers`, fallback page text) → **one** LLM call
   (not an agent loop) producing `.cook` + draft catalog entries + `batch` tag, given Cooklang
   LLM guidance and existing catalog/aisle names → validate (recipe validator + catalog check, one
@@ -37,7 +37,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ Package-size/shelf-life data: our own `config/packages.toml` (see catalog section).
 
 ## Configuration
-- ✅ `config/meals.toml` (TOML): default people, batch cap per week, recency weeks, weeknight
+- ✅ `config/mealwyrm.toml` (TOML): default people, batch cap per week, recency weeks, weeknight
   time limit, diet rules, `llm_command`, `cook server` base URL, etc. Nothing hard-coded that the
   user might reasonably want to tune.
 
@@ -76,7 +76,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 
 ## Deployment & storage
 - ✅ Single data folder on the server: `recipes/*.cook`, `config/` (aisle.conf, pantry.conf,
-  packages.toml, meals.toml), past `.menu` files, feedback logs.
+  packages.toml, mealwyrm.toml), past `.menu` files, feedback logs.
 - ✅ Git in that folder **only for history/backup**: tool auto-commits after each mutating
   command. No multi-device sync in v1.
 - ✅ `cook server` serves the same folder.
@@ -110,7 +110,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ Captured in a "Last time" section at the top of the next plan file:
   `made <recipe> [rating] [# note]` / `missed <recipe>`; omitted if last plan is stale.
 - ✅ `missed` corrects carryover (long-keepers → "probably have"; perishables assumed spoiled).
-- ✅ Ad-hoc command: `meals rate <recipe> <1-5> ["note"]`.
+- ✅ Ad-hoc command: `mealwyrm rate <recipe> <1-5> ["note"]`.
 - ✅ Stored in a per-week TOML feedback log beside the `.menu`; recipes stay content-only.
 - 💭 Planner use deferred (prefer high-rated, exclude ≤2, show past notes).
 
@@ -160,7 +160,8 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - 💭 Later maybe: pre-scaled Markdown exports per night next to the weekly note.
 
 ## Architecture
-- ✅ Python CLI `meals`. Subcommands: `plan`, `import`, `rate`, `check` (+ helpers; see `design.md` § 4).
+- ✅ Python CLI `mealwyrm`. Subcommands: `plan`, `import`, `rate`, `check` (+ helpers; see
+  `design.md` § 4).
 - ✅ `plan` writes a standard Cooklang **`.menu`** file for the week (editable by hand).
 - ✅ **CookCLI** (pinned version) handles shopping-list aggregation, scaling, aisle grouping
   (`aisle.conf`), pantry subtraction (`pantry.conf`), syntax validation.
@@ -171,7 +172,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 
 ## Interface / form factor
 - ✅ **Command-line tool**, running on the user's **Linux server**, used over SSH from the laptop
-  (`ssh -t server meals plan`). `$EDITOR` runs server-side.
+  (`ssh -t server mealwyrm plan`). `$EDITOR` runs server-side.
 - ✅ Weekly output (meal plan + shopping list) is **Obsidian-compatible Markdown**, piped back over
   SSH or written via `--out-dir`.
 - ✅ **Deterministic code first**: planning, waste optimization, and list building are plain code.

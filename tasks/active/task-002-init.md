@@ -1,12 +1,12 @@
 ---
 id: task-002
-title: "Create an instance with meals init, separate from recipes and store data"
+title: "Create an instance with mealwyrm init, separate from recipes and store data"
 ---
 
-# task-002: Create an instance with meals init, separate from recipes and store data
+# task-002: Create an instance with mealwyrm init, separate from recipes and store data
 
 ## Summary
-Adds `meals init <dir>`, which creates an instance: one household's or account's config, menus and
+Adds `mealwyrm init <dir>`, which creates an instance: one household's or account's config, menus and
 ratings, with commented starter files. Recipes live in separate folders, and package sizes and
 store aisles in another, so several instances can share both. The task also updates the docs for
 that split and removes the planned hidden git history, which the user dropped. This finishes
@@ -15,21 +15,21 @@ milestone M0.
 ## Must Have
 
 Creating an instance:
-- [ ] `meals init <dir>` creates `config/` (with `meals.toml` and `pantry.conf`), `menus/`,
+- [ ] `mealwyrm init <dir>` creates `config/` (with `mealwyrm.toml` and `pantry.conf`), `menus/`,
       `feedback/` and `staging/`, prints the absolute path, and exits 0. `<dir>` may be missing
       (parents are created) or an existing empty directory.
 - [ ] Without `--store`, init also creates a store folder, `store/` inside the instance, with
       starter `packages.toml` and `aisle.conf`.
-- [ ] `meals init <dir> --store <store dir>` uses an existing store folder: it records the absolute
-      path as `store` in the new `meals.toml`, creates no `store/`, and leaves the store folder
-      unchanged. If `packages.toml` or `aisle.conf` is missing there or unreadable, init exits
-      nonzero, names the file, and changes nothing.
-- [ ] `--recipes <name>=<folder>`, which may be repeated, sets up recipe roots: the new `meals.toml`
-      lists each under `[recipe_roots]` with its absolute path, sets `import_root` to the first one
-      given, and `recipes/<name>` in the instance is a link to each folder. The folders are left
-      unchanged. Init prints which root imports will go to.
-- [ ] Without `--recipes`, init creates no `recipes/` and prints how to add roots in `meals.toml`.
-      In no case does init create a place for recipe files inside the instance.
+- [ ] `mealwyrm init <dir> --store <store dir>` uses an existing store folder: it records the
+      absolute path as `store` in the new `mealwyrm.toml`, creates no `store/`, and leaves the
+      store folder unchanged. If `packages.toml` or `aisle.conf` is missing there or unreadable,
+      init exits nonzero, names the file, and changes nothing.
+- [ ] `--recipes <name>=<folder>`, which may be repeated, sets up recipe roots: the new
+      `mealwyrm.toml` lists each under `[recipe_roots]` with its absolute path, sets `import_root`
+      to the first one given, and `recipes/<name>` in the instance is a link to each folder. The
+      folders are left unchanged. Init prints which root imports will go to.
+- [ ] Without `--recipes`, init creates no `recipes/` and prints how to add roots in
+      `mealwyrm.toml`. In no case does init create a place for recipe files inside the instance.
 - [ ] Each of these `--recipes` mistakes exits nonzero with its own clear error and changes
       nothing: no `=`, a name with characters other than letters, digits, `-` and `_`, a repeated
       name, a path that is not a readable folder, two folders that are the same or nested, and a
@@ -43,11 +43,11 @@ Creating an instance:
       recorded default are as they were, so the same command can be rerun.
 
 Starter files:
-- [ ] The files init creates (`meals.toml` and `pantry.conf`, plus `packages.toml` and `aisle.conf`
-      when it creates the store) have short comments that explain their format. `aisle.conf` has a
-      starter set of store sections with common ingredients, and `pantry.conf` has a few common
-      staples, including salt, black pepper, olive oil and water.
-- [ ] Every setting in `meals.toml` is commented out, except those that `--store` and `--recipes`
+- [ ] The files init creates (`mealwyrm.toml` and `pantry.conf`, plus `packages.toml` and
+      `aisle.conf` when it creates the store) have short comments that explain their format.
+      `aisle.conf` has a starter set of store sections with common ingredients, and `pantry.conf`
+      has a few common staples, including salt, black pepper, olive oil and water.
+- [ ] Every setting in `mealwyrm.toml` is commented out, except those that `--store` and `--recipes`
       set. Each of `store`, `import_root` and `[recipe_roots]` that no option set appears as a
       commented example instead, with two named folders under `[recipe_roots]`. With any
       combination of options, the file parses as TOML as created and also with every setting
@@ -59,27 +59,28 @@ Starter files:
 
 Finding the instance:
 - [ ] The first init records the absolute path as the default instance, in a TOML file under
-      `$XDG_CONFIG_HOME/meals/`, or `~/.config/meals/` when that variable is unset or empty.
+      `$XDG_CONFIG_HOME/mealwyrm/`, or `~/.config/mealwyrm/` when that variable is unset or empty.
 - [ ] A later init creates its instance and leaves the default unchanged. It prints the default,
-      the file that records it, and that `$MEALS_HOME` selects another instance. If the recorded
+      the file that records it, and that `$MEALWYRM_HOME` selects another instance. If the recorded
       default no longer exists, the new instance becomes the default and init says so. If the
       recording file is malformed, init exits nonzero, names it, and changes nothing.
 - [ ] One function returns the instance for later commands: an explicitly passed directory, then
-      `$MEALS_HOME` when set and not empty, then the recorded default. Each of these is a distinct
-      clear error: none is set (it says to run `meals init`), the chosen directory does not exist,
-      it is not an instance (no `config/meals.toml`), and the recording file is malformed.
-- [ ] When `$MEALS_HOME` is set to a different directory, init still succeeds and prints that
-      later commands will use `$MEALS_HOME` instead of the new instance.
+      `$MEALWYRM_HOME` when set and not empty, then the recorded default. Each of these is a
+      distinct clear error: none is set (it says to run `mealwyrm init`), the chosen directory does
+      not exist, it is not an instance (no `config/mealwyrm.toml`), and the recording file is
+      malformed.
+- [ ] When `$MEALWYRM_HOME` is set to a different directory, init still succeeds and prints that
+      later commands will use `$MEALWYRM_HOME` instead of the new instance.
 
 Docs:
 - [ ] `docs/design.md` describes instances, recipe roots and store folders as decided below: what
       each holds, how an instance is found, named roots, the links, recipe names, the import target
-      and the `store` setting. § 4 lists `meals init <dir>` with its options and the planned
+      and the `store` setting. § 4 lists `mealwyrm init <dir>` with its options and the planned
       `--home` and `import --to`.
 - [ ] `docs/requirements.md` states the same split and no longer says that one data folder holds
       everything.
 - [ ] `.claude/docs/cookcli-contract.md` records the CookCLI facts in Notes.
-- [ ] No doc says that `meals` runs git or keeps a history of the data, except past entries in
+- [ ] No doc says that `mealwyrm` runs git or keeps a history of the data, except past entries in
       `docs/decisions.md`.
 - [ ] `docs/decisions.md` gains an entry for the split into instance, recipe roots and store
       (replacing the single data folder in D16) and one for dropping git (replacing the git parts
@@ -89,24 +90,24 @@ Docs:
 - Data is split three ways (user, 2026-12-14). An instance holds settings, diet rules, staples,
   menus, ratings and import drafts. A store folder holds `packages.toml` and `aisle.conf`, which
   depend on where people shop and not on who they are. A recipe root holds only recipes, and
-  `meals` writes nothing else there, caches included: roots may be someone else's repository, and
+  `mealwyrm` writes nothing else there, caches included: roots may be someone else's repository, and
   several instances, possibly in different user accounts, share them.
-- An instance lists its roots by name in `meals.toml` (`[recipe_roots]`, `family = "~/recipes"`).
+- An instance lists its roots by name in `mealwyrm.toml` (`[recipe_roots]`, `family = "~/recipes"`).
   Subfolders are searched, so one root can be a folder that holds many cloned repositories. The
   name, not the path, appears in menus, so a folder can move without breaking them.
 - An instance uses exactly one store folder, with no per-instance overrides: there is one place to
   correct a wrong size, and the correction reaches everyone. Someone who shops elsewhere uses
-  another store folder. `store` in `meals.toml` names it; unset means `store/` in the instance.
-- Paths in `meals.toml` may start with `~`, and a relative path is relative to the instance.
+  another store folder. `store` in `mealwyrm.toml` names it; unset means `store/` in the instance.
+- Paths in `mealwyrm.toml` may start with `~`, and a relative path is relative to the instance.
 - `config/aisle.conf` is a link so that `cook server` and `cook doctor`, which look only there, see
   the shared aisles.
-- `meals init` takes the recipe roots as options (user, 2026-12-14): otherwise every account would
-  have to edit `meals.toml` before it could plan anything. The first root given becomes
-  `import_root`, because it needs some default and the user controls the order; init prints it
-  so that a root the user only follows is not chosen unnoticed.
+- `mealwyrm init` takes the recipe roots as options (user, 2026-12-14): otherwise every account
+  would have to edit `mealwyrm.toml` before it could plan anything. The first root given becomes
+  `import_root`, because it needs some default and the user controls the order; init prints it so
+  that a root the user only follows is not chosen unnoticed.
 - Root names are limited to letters, digits, `-` and `_`: they are folder names, TOML keys and part
   of CookCLI references.
-- `recipes/` in an instance holds only links that `meals` manages, one per root, and never recipe
+- `recipes/` in an instance holds only links that `mealwyrm` manages, one per root, and never recipe
   files. The links exist because CookCLI needs one tree. `recipes/` is absent while there are no
   roots.
 - A recipe's full name is `<root>/<path in the root>`. Saved menus and feedback use it. The plan
@@ -114,16 +115,16 @@ Docs:
   lists the choices.
 - `import_root` names the root that imports go to and `--to` overrides it; neither is needed with
   one root. Imports therefore never write to any other root.
-- The first instance is the default, and `--home` or `$MEALS_HOME` selects another. The default is
-  recorded in a file because `ssh server meals plan` often does not load the shell profile. Each
-  user account has its own default.
+- The first instance is the default, and `--home` or `$MEALWYRM_HOME` selects another. The default
+  is recorded in a file because `ssh server mealwyrm plan` often does not load the shell profile.
+  Each user account has its own default.
 - Refuse a non-empty directory instead of filling in missing files: the simplest rule, and it can
   never overwrite recipes or config.
 - Starter files are commented templates with a starter set of aisles and staples. Settings are
   commented out so that defaults stay in code.
-- No git in the instance; `meals` never runs git (user, 2026-12-14). Git was chosen to sync
+- No git in the instance; `mealwyrm` never runs git (user, 2026-12-14). Git was chosen to sync
   recipes between machines, and D16 removed that need by keeping everything on one server. Recipe
-  roots may be git repositories that the user manages; `meals` does not touch their git state. No
+  roots may be git repositories that the user manages; `mealwyrm` does not touch their git state. No
   planned feature reads the history, and it sits on the same disk as the data, so it is a weak
   backup. Backing up is left to the server; a user can still run `git init` there themselves.
 - `<dir>` is required: a default location would be one more rule to document.
@@ -171,17 +172,17 @@ Docs:
 - Files that place `packages.toml` or `aisle.conf` in `config/`: `docs/design.md` (§ 2, § 3
   `config.py` row) and `docs/requirements.md` (Recipe collection, Ingredient / package catalog,
   Deployment & storage).
-- In `meals.toml`, `store` and `import_root` must come before the first table header, or TOML reads
-  them as keys of that table.
+- In `mealwyrm.toml`, `store` and `import_root` must come before the first table header, or TOML
+  reads them as keys of that table.
 - Not every shell expands `~` in `--recipes family=~/recipes`, so init does it.
 - M1 reads `[recipe_roots]` from a hand-edited file and needs the same name and overlap checks, so
   put them in importable functions.
-- Ship the templates as package data so an installed `meals` finds them.
+- Ship the templates as package data so an installed `mealwyrm` finds them.
 - The setting names and values come from `docs/design.md` § 2, plus `[recipe_roots]`, `import_root`
   and `store`. `docs/roadmap.md` M1 requires a test that the template matches the defaults in code
   once those exist.
-- `meals` with no subcommand prints help and exits 0 today; keep that.
-- Tests set `HOME`, `XDG_CONFIG_HOME` and `MEALS_HOME` so they never touch the real ones.
+- `mealwyrm` with no subcommand prints help and exits 0 today; keep that.
+- Tests set `HOME`, `XDG_CONFIG_HOME` and `MEALWYRM_HOME` so they never touch the real ones.
 
 ## Checklist
 
