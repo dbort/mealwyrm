@@ -213,3 +213,14 @@ Docs:
   then adds the instance to the store folder, which the Must Have says is left unchanged.
 - **N2: An inaccessible default counts as deleted** (`src/mealwyrm/init.py:55`): `os.path.exists` is
   also False on a permission error, so init would replace a default that still exists.
+
+### Round 2: REJECTED
+- **F1: Making a relative instance path absolute is untested** (`src/mealwyrm/instance.py:67`,
+  `:79`): dropping `absolute_path` from `home_from_environment` or from `find_instance`'s explicit
+  path passes the suite. `MEALWYRM_HOME=rel mealwyrm init rel` would then wrongly warn that later
+  commands use another instance. The code is correct; add a test for both, and for no warning.
+- **N1: The `NotADirectoryError` case of a deleted default is untested** (`src/mealwyrm/init.py:115`):
+  parametrize `test_deleted_default_is_replaced`.
+- **N2: Three error branches for unusual input are untested**: an unreadable `<dir>`
+  (`src/mealwyrm/init.py:131`), an unreadable recording file (`src/mealwyrm/instance.py:32`) and a
+  path that is not UTF-8 (`src/mealwyrm/paths.py:21`).
