@@ -87,7 +87,8 @@ contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 | `store.py` | hidden git: auto-commit after mutating commands |
 | `ingest/` | `extract.py` (recipe-scrapers, PDF/image passthrough), `llm.py` (runs `llm_command`, JSON in/out, `--manual`), `prompt.md`, `review.py` |
 
-Dependencies: Python ≥ 3.11, `recipe-scrapers`, `requests`, `tomlkit`; dev: `pytest`.
+Dependencies: `recipe-scrapers`, `requests`, `tomlkit`. `pyproject.toml` owns the minimum Python
+version and the dev tools.
 External binaries: CookCLI (pinned version, installed by a setup script), git, `claude` (optional).
 
 ## 4. Commands

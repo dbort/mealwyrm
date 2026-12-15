@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Install the pinned CookCLI release into the repo.
 
-To upgrade, change VERSION and both checksums, then run `tools/check`: the contract
-tests show whether the JSON that `meals` reads has changed.
+To upgrade, change VERSION and the checksums in ASSETS, then run `tools/check`: the
+contract tests show whether the JSON that `meals` reads has changed.
 """
 
 import argparse
