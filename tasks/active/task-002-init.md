@@ -1,27 +1,25 @@
 ---
 id: task-002
-title: "Create the data directory with meals init and auto-commit changes to it"
+title: "Create the data directory with meals init"
 ---
 
-# task-002: Create the data directory with meals init and auto-commit changes to it
+# task-002: Create the data directory with meals init
 
 ## Summary
 Adds `meals init <dir>`, which sets up the folder for recipes, config and menus with commented
-starter files and remembers where it is. It also adds the hidden git history that every later
-command uses to save its changes, including any edits made by hand since the last command.
-This finishes milestone M0.
+starter files and remembers where it is for later commands. It also removes the planned hidden
+git history from the docs, because the user dropped that feature. This finishes milestone M0.
 
 ## Must Have
 
 Creating the directory:
-- [ ] `meals init <dir>` creates the layout in `docs/design.md` § 2 as a git repository with one
-      commit and nothing uncommitted, prints the absolute path, and exits 0. `<dir>` may be
-      missing (parents are created) or an existing empty directory.
+- [ ] `meals init <dir>` creates the layout in `docs/design.md` § 2 as plain files, prints the
+      absolute path, and exits 0. `<dir>` may be missing (parents are created) or an existing
+      empty directory.
 - [ ] If `<dir>` is a file or a directory with any content, hidden files included, init exits
       nonzero with an error naming it and changes nothing.
-- [ ] If init fails at any point, including git missing or the commit failing, it exits nonzero
-      with a clear message, and `<dir>` and the recorded location are as they were, so the same
-      command can be rerun.
+- [ ] If init fails at any point, it exits nonzero with a clear message, and `<dir>` and the
+      recorded location are as they were, so the same command can be rerun.
 
 Starter files:
 - [ ] `meals.toml`, `packages.toml`, `aisle.conf` and `pantry.conf` have short comments that
@@ -47,25 +45,12 @@ Finding the directory:
 - [ ] When `$MEALS_HOME` is set to a different directory, init still succeeds and prints that
       later commands will use `$MEALS_HOME` instead of the new directory.
 
-Hidden history (`store.py`):
-- [ ] Wrapping a command's changes produces up to two commits: first any changes already pending,
-      as a separate commit labeled as manual edits, then the command's own changes, labeled with
-      the command. Added, modified and deleted files are all included. With nothing to record,
-      no commit is made.
-- [ ] If the command's work raises, the exception propagates and no commit is made for its
-      partial changes; the next wrapped command records them as pending.
-- [ ] If committing fails, the command's work stays on disk, a one-line warning with the reason
-      goes to stderr, and the command still succeeds. The next successful save includes the
-      changes. Init is the exception (above).
-- [ ] Commits work for a user with no git identity, and the user's git configuration does not
-      affect them: tests cover a global ignore file that matches a recipe, required commit
-      signing, and a failing global hook.
-- [ ] If the data directory has no repository of its own but sits inside another one, saving
-      warns and never commits to the outer repository.
-
 Docs:
 - [ ] `docs/design.md` § 2 states how the data directory is found (`$MEALS_HOME`, then the path
       recorded by init), and § 4 lists `meals init <dir>`.
+- [ ] No doc says that `meals` runs git or keeps a history of the data directory, except past
+      entries in `docs/decisions.md`. A new entry there records the decision to drop it, its
+      reasons, and that it replaces the git parts of D3, D6 and D16.
 
 ## Decisions
 - Init records the location and `$MEALS_HOME` overrides it: `ssh server meals plan` often does
@@ -76,29 +61,24 @@ Docs:
   user's real recipes.
 - Starter files are commented templates with a starter set of aisles and staples. Settings are
   commented out so that defaults stay in code.
-- Hand edits are committed separately, before the next command's changes: nothing is lost and the
-  history stays readable.
-- A failed commit warns and does not fail the command: the history is a backup, and a finished
-  plan must not look failed because of it. The planner chose this default; the user was asked and
-  gave no answer.
+- No git in the data directory; `meals` never runs git (user, 2026-12-14). Git was chosen to sync
+  recipes between machines, and D16 removed that need by keeping everything on one server. No
+  planned feature reads the history, and it sits on the same disk as the data, so it is a weak
+  backup. Backing up is left to the server; a user can still run `git init` there themselves.
 - `<dir>` is required: a default location would be one more rule to document.
 - No other subcommand, no `config.py` and no validation of the config files: M1 owns those.
 
 ## Notes
-- Only init calls `store.py` in this task, so tests call its functions directly.
-- Pass `--git-dir` and `--work-tree` explicitly and drop inherited `GIT_*` variables. Otherwise
-  git can walk up to an enclosing repository, or use one from the caller's environment.
-- The global ignore file is the dangerous piece of user configuration: a match silently leaves a
-  recipe out of the backup. Pointing `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM` at `/dev/null`
-  covers it together with signing and hooks, but check that git's default
-  `$XDG_CONFIG_HOME/git/ignore` is also bypassed.
-- Editor swap files should stay out of the history. `.git/info/exclude` does that without a
-  visible file in the data directory.
+- Files that mention the dropped history: `docs/requirements.md` (Recipe collection, Scope, UX
+  principles, Deployment & storage), `docs/design.md` (§ 1 diagram, § 2 layout, § 3 `store.py` row
+  and external binaries, § 7 step 4, § 8 step 6), `CLAUDE.md` (§ Project conventions: `git` under
+  External tools, and the "Storage" convention). "History" meaning past `.menu` files stays, and
+  so does the `git rebase -i` comparison. Git remains in use for developing this repo.
+- `docs/requirements.md` also mentions a possible laptop-side CLI that syncs through hidden git;
+  drop the mechanism and keep the idea.
 - Building the directory under a temporary sibling name and renaming it into place makes the
   all-or-nothing rule simple. Renaming onto an existing empty directory works on Linux. Record
   the location last, and undo the rename if recording fails.
-- Git does not track empty directories, so a restored copy lacks `staging/` and others. Later code
-  must create a directory before writing to it; do not add `.gitkeep` files.
 - `aisle.conf` comments start with `//`. A `#` line is read as an ingredient. The `pantry.conf`
   staples format is in `.claude/docs/cookcli-contract.md` § `config/pantry.conf`. Add the
   `aisle.conf` comment rule to that doc.

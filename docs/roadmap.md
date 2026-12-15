@@ -6,15 +6,15 @@ Open milestones, in build order. Format and update rules: `.claude/docs/pipeline
 ## M0: Skeleton
 
 Goal: a Python project with a real merge gate, a pinned CookCLI, and a data directory the
-tool can create and commit to.
+tool can create.
 
 **Status:** Tasks task-001, task-002
 
 - [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
-- [ ] task-002: `meals init` and the hidden auto-commit
+- [ ] task-002: create the data directory with `meals init`
 
 **Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
-and `meals init <dir>` creates a committed data directory.
+and `meals init <dir>` creates a data directory.
 
 ## M1: Check
 
@@ -55,6 +55,8 @@ and `meals init <dir>` creates a committed data directory.
 
 **Status:** Planned
 
+- Never overwrite an existing recipe or catalog entry silently: there is no history to recover it
+  from.
 - Validation reuses M1's recipe validator, and the prompt asks for what it enforces.
 - Extract (recipe-scrapers, file and stdin passthrough), prompt, `llm.py` running
   `llm_command`, `--manual`, validation with one retry, review in `$EDITOR`.
