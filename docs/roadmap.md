@@ -5,22 +5,29 @@ Open milestones, in build order. Format and update rules: `.claude/docs/pipeline
 
 ## M0: Skeleton
 
-Goal: a Python project with a real merge gate, a pinned CookCLI, and a data directory the
-tool can create.
+Goal: a Python project with a real merge gate, a pinned CookCLI, and an instance
+(config, menus and ratings, separate from recipes) that the tool can create.
 
 **Status:** Tasks task-001, task-002
 
 - [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
-- [ ] task-002: create the data directory with `meals init`
+- [ ] task-002: create an instance with `meals init`, separate from recipes
 
 **Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
-and `meals init <dir>` creates a data directory.
+and `meals init <dir>` creates an instance.
 
 ## M1: Check
 
 **Status:** Planned
 
-- Load and validate `meals.toml` and `packages.toml`.
+- Load and validate `meals.toml` and `packages.toml`. Add the `--home <dir>` option.
+- Recipe roots: read `[recipe_roots]`, keep the links under `recipes/` in step with it, and
+  resolve short and full recipe names. Errors CookCLI would not report: a missing or unreadable
+  root (it skips dangling links silently), and roots that overlap, which would list every recipe
+  twice. Decide what happens to old menus when a root is renamed or removed.
+- Keep caches in the instance, never in a recipe root: roots are shared and may be read-only.
+- Decide how to support recipes that reference a neighbor as `@./x`. They work in their own
+  repository but fail through a link, and one such recipe fails the whole shopping list.
 - Test that the settings commented out in the `meals.toml` starter file match the defaults in
   code: the two would otherwise drift apart silently.
 - `meals check`: the recipe validator plus catalog coverage of every recipe ingredient. The
@@ -44,6 +51,9 @@ and `meals init <dir>` creates a data directory.
   - Before running `cook shopping-list`, check every recipe reference, including those inside
     recipes: the amount is absent, a plain factor or `%servings`, and a recipe scaled by
     `%servings` has a whole number of `servings`.
+  - In the same pass, check that every reference resolves to a recipe inside the instance.
+    CookCLI drops one that points outside, ingredients included, and only warns, so the check
+    below cannot see it.
   - Afterwards, reject a list item named after a referenced recipe, unless a planned recipe
     uses an ingredient of that name (a `pesto` recipe beside a jar of `pesto`).
   - Test both against the pinned `cook`: if an upgrade changes how the failure looks, the
@@ -55,8 +65,13 @@ and `meals init <dir>` creates a data directory.
 
 **Status:** Planned
 
+- Save to `import_root`, or the root given by `--to`.
 - Never overwrite an existing recipe or catalog entry silently: there is no history to recover it
-  from.
+  from. Create the file exclusively, because another account may import into the same root.
+- New recipe files follow the user's umask so that other accounts can read them. Python's
+  `tempfile` creates files only their owner can read, and a rename keeps that.
+- An instance can see recipes that another instance imported, with ingredients missing from its
+  own catalog. Decide how to offer those entries, since no import ran there.
 - Validation reuses M1's recipe validator, and the prompt asks for what it enforces.
 - Extract (recipe-scrapers, file and stdin passthrough), prompt, `llm.py` running
   `llm_command`, `--manual`, validation with one retry, review in `$EDITOR`.
