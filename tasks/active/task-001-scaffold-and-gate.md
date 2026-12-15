@@ -1,0 +1,69 @@
+---
+id: task-001
+title: "Scaffold the Python project, make tools/check real, pin CookCLI"
+---
+
+# task-001: Scaffold the Python project, make tools/check real, pin CookCLI
+
+## Summary
+Creates the `meals` Python package with a stub CLI, replaces the failing `tools/check` stub
+with the real merge gate, and installs a pinned CookCLI whose JSON output is locked down by
+contract tests. Later milestones build on CookCLI's JSON, so its shapes are recorded here
+before any code depends on them.
+
+## Must Have
+- [ ] `uv run meals --help` and `uv run meals --version` exit 0; `--version` prints the
+      package version.
+- [ ] `tools/check` runs, through `uv`, `ruff format --check`, `ruff check`, `mypy` with
+      `strict = true`, and `pytest`, and meets every rule in `.claude/docs/pipeline.md`
+      § Checks (any working directory, exit 0 only when all ran and passed, missing tool
+      fails, `--smoke` accepted, `--offline` accepted).
+- [ ] A repo script installs the pinned CookCLI release into a gitignored directory inside the
+      repo, verifies the download against a SHA-256 checksum committed in the repo, and fails
+      with a clear message on a checksum mismatch or an unsupported platform.
+- [ ] `tools/check` installs the pinned CookCLI when it is missing; with `--offline` and no
+      installed binary, it fails with a message saying to run it once online.
+- [ ] Contract tests run the pinned `cook` against fixture recipes and a fixture `.menu`, and
+      fail if the JSON fields that `docs/design.md` relies on are missing or change type:
+      parsed recipe metadata (`servings`, `time`, `tags`), per-ingredient name, quantity and
+      unit, scaled quantities, and the shopping list for a `.menu` grouped by `aisle.conf`
+      section with `pantry.conf` items removed.
+- [ ] `.claude/docs/cookcli-contract.md` records the observed JSON shapes and the pinned
+      version, and answers `docs/design.md` § 10 items that concern CookCLI; `docs/design.md`
+      § 10 points to it for those items instead of listing them.
+- [ ] `.gitignore` covers the virtual environment, uv, mypy, ruff and pytest caches, and the
+      CookCLI install directory.
+
+## Decisions
+- Python 3.11 or later: the code reads TOML with stdlib `tomllib`.
+- `uv` manages the toolchain and dependencies, and `tools/check` calls it, so the gate needs no
+  setup step (pipeline contract).
+- mypy `strict = true` is the static checker; ruff lints and checks formatting; pytest runs
+  tests (`CLAUDE.md` § Project conventions).
+- Pin one CookCLI release and verify a committed checksum: the tool depends on its JSON shapes,
+  and an unpinned upgrade could change list output silently.
+- The CookCLI installer is Python, not shell: it does HTTP and checksum work
+  (`CLAUDE.md` § Standing task-planning obligations, "Scripts stay simple").
+- Target platform is Linux, where the tool runs (on the user's server). Support x86_64 and
+  aarch64; any other platform is a clear error.
+- No product features in this task: `meals init` and `store.py` stay in `docs/roadmap.md` M0.
+
+## Notes
+- Pick the latest stable CookCLI release from github.com/cooklang/cookcli at implementation
+  time; record the version and checksums next to the installer, as the only home of those
+  values.
+- Check early which `cook` subcommands and flags emit JSON (`cook recipe`, `cook
+  shopping-list`) and whether `shopping-list` accepts a `.menu` file with scaled recipe
+  references; the answer shapes M2. If it does not, record that in the contract doc and tell
+  the user before finishing, since `docs/design.md` § 7 assumes it.
+- Contract fixtures: a few `.cook` recipes using quantities, units, a multi-word ingredient,
+  metadata (`servings`, `time`, `tags` including `batch`), plus an `aisle.conf`, a
+  `pantry.conf`, and a `.menu` that scales one recipe. Keep them under `tests/fixtures/`.
+- Unit-test the installer's checksum and platform logic with fakes; only the contract tests
+  run the real binary (`CLAUDE.md` § Standing task-planning obligations, "Test where the risk
+  is").
+- Suggested layout: `src/meals/` package with a `meals` console script in `pyproject.toml`.
+
+## Checklist
+
+## Review log

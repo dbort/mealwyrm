@@ -1,0 +1,98 @@
+# Roadmap
+
+Open milestones, in build order. Format and update rules: `.claude/docs/pipeline.md`
+§ Roadmap. Architecture for every milestone: `design.md`.
+
+## M0: Skeleton
+
+Goal: a Python project with a real merge gate, a pinned CookCLI, and a data directory the
+tool can create and commit to.
+
+**Status:** Tasks task-001
+
+- [ ] task-001: scaffold the project, make `tools/check` real, pin CookCLI
+
+Scope not yet covered by a task:
+- `meals init`: create an empty data directory (layout in `design.md` § 2) as a git repo.
+- `store.py`: hidden auto-commit after mutating commands.
+
+**Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
+and `meals init <dir>` creates a committed data directory.
+
+## M1: Check
+
+**Status:** Planned
+
+- Load and validate `meals.toml` and `packages.toml`.
+- `meals check`: `cook doctor` plus catalog coverage of every recipe ingredient.
+
+**Done when:** `meals check` reports each class of problem in a fixture data directory.
+
+## M2: Shopping list from a hand-written menu
+
+**Status:** Planned
+
+- `cookcli.py` wrappers for recipe and shopping-list JSON, `menu.py`, `shopping.py` (package
+  rounding, staples), `render.py` (bulleted Markdown, no tables).
+
+**Done when:** a hand-written `.menu` renders a correct note end to end through CookCLI.
+
+## M3: Single import
+
+**Status:** Planned
+
+- Extract (recipe-scrapers, file and stdin passthrough), prompt, `llm.py` running
+  `llm_command`, `--manual`, validation with one retry, review in `$EDITOR`.
+- Verify early that `claude -p`, logged in with a Pro plan, can read image and PDF files.
+
+**Done when:** `meals import` adds a valid recipe and catalog entries from each source type,
+tested with a fake `llm_command`.
+
+## M4: Bulk import and review
+
+Fast-follow to M3, needed to seed the recipe collection before real use.
+
+**Status:** Planned
+
+- `meals import --bulk` drafts into `staging/` with proposed catalog entries deduplicated.
+- `meals review` walks drafts one at a time and can resume.
+
+**Done when:** a list of URLs becomes reviewed recipes in one resumable session.
+
+## M5: Planner core
+
+**Status:** Planned
+
+- Hard filters, waste score, randomized greedy fill plus local search, perishable ordering.
+  UI-independent.
+
+**Done when:** property tests show constraints always hold and the search never scores worse
+than its greedy start.
+
+## M6: Plan file and editor loop
+
+**Status:** Planned
+
+- `model.py` plan operations, `planfile.py` strict parser and renderer, generic `editor.py`
+  loop, `meals plan` writing `.menu` and the note.
+
+**Done when:** golden tests cover every plan-file error class and the accept and abort paths.
+
+## M7: Batches and overrides
+
+**Status:** Planned
+
+- `xN`, `pN`, `leftovers`, automatic batch suggestions under the configured cap.
+
+## M8: Carryover and feedback
+
+**Status:** Planned
+
+- `pantry.py` carryover with expiry, the "Probably have" section, the "Last time" section,
+  `meals rate`.
+
+## M9: Polish
+
+**Status:** Planned
+
+- `cook server` links, `--out-dir`, error-message pass, a user README.
