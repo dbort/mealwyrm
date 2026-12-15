@@ -40,6 +40,15 @@ and `meals init <dir>` creates a committed data directory.
 - `units.py`: CookCLI never converts units, so one item can need `g` and `lb` at once.
 - `cookcli.py` must surface CookCLI's warnings: some mean a wrong list with exit status 0
   (`.claude/docs/cookcli-contract.md`).
+- Failsafe, required: never output a list that has a recipe's name in place of its ingredients
+  (`.claude/docs/cookcli-contract.md` § General). Stop with an error naming the recipe instead.
+  - Before running `cook shopping-list`, check every recipe reference, including those inside
+    recipes: the amount is absent, a plain factor or `%servings`, and a recipe scaled by
+    `%servings` has a whole number of `servings`.
+  - Afterwards, reject a list item named after a referenced recipe, unless a planned recipe
+    uses an ingredient of that name (a `pesto` recipe beside a jar of `pesto`).
+  - Test both against the pinned `cook`: if an upgrade changes how the failure looks, the
+    second check would stop working silently.
 
 **Done when:** a hand-written `.menu` renders a correct note end to end through CookCLI.
 
