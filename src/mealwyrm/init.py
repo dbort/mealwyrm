@@ -187,10 +187,7 @@ def _fill(instance: Path, store: Path | None, roots: Mapping[str, Path]) -> None
 
 def _empty(directory: Path) -> None:
     for path in directory.iterdir():
-        if path.is_dir() and not path.is_symlink():
-            shutil.rmtree(path)
-        else:
-            path.unlink()
+        shutil.rmtree(path)  # Removes the links to shared folders, not their content.
 
 
 def _settings(store: Path | None, roots: Mapping[str, Path]) -> str:

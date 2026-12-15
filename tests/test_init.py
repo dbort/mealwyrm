@@ -161,6 +161,24 @@ def test_recipe_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert "Imports will go to recipe root 'family'" in capsys.readouterr().out
 
 
+def test_relative_option_paths_become_absolute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = make_store(tmp_path / "shop")
+    recipes = make_recipes(tmp_path / "recipes")
+    monkeypatch.chdir(tmp_path)
+    args = ["--store", "shop", "--recipes", "family=recipes"]
+    assert main(["init", "meals", *args]) == 0
+    instance = tmp_path / "meals"
+    assert settings(instance) == {
+        "store": str(store),
+        "import_root": "family",
+        "recipe_roots": {"family": str(recipes)},
+    }
+    assert (instance / "config" / "aisle.conf").readlink() == store / "aisle.conf"
+    assert (instance / "recipes" / "family").readlink() == recipes
+
+
 @pytest.mark.parametrize(
     ("options", "message"),
     [
@@ -172,7 +190,8 @@ def test_recipe_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
         (["a="], "'a' has no folder"),
         (["a={tmp}/missing"], "'a' is not a readable folder"),
         (["a={tmp}/recipes/soup.cook"], "'a' is not a readable folder"),
-        (["a={tmp}/locked"], "'a' is not a readable folder"),
+        (["a={tmp}/unlistable"], "'a' is not a readable folder"),
+        (["a={tmp}/unsearchable"], "'a' is not a readable folder"),
         (["a={tmp}/recipes", "b={tmp}/link"], "'a' .* and 'b' .* overlap"),
         (["a={tmp}/recipes/sub", "b={tmp}/recipes"], "'a' .* and 'b' .* overlap"),
         (["a={tmp}"], "must not contain each other"),
@@ -190,7 +209,10 @@ def test_recipe_root_mistakes(
     make_recipes(tmp_path / "other")
     make_recipes(tmp_path / "meals" / "recipes")
     (tmp_path / "link").symlink_to(recipes)
-    (tmp_path / "locked").mkdir(mode=0o300)
+    # Executable, so that only the check for a folder rejects it.
+    (recipes / "soup.cook").chmod(0o700)
+    (tmp_path / "unlistable").mkdir(mode=0o300)
+    (tmp_path / "unsearchable").mkdir(mode=0o600)
     args = [f"--recipes={option.format(tmp=tmp_path)}" for option in options]
     error = fails_unchanged(tmp_path, capsys, str(tmp_path / "meals"), *args)
     assert re.search(message, error)
