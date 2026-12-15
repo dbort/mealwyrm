@@ -80,3 +80,6 @@ before any code depends on them.
 - **N2: `design.md` § 2 still describes a `[staples]` section** (`docs/design.md`): staples are a top-level list, and the same list under a `[staples]` header is rejected.
 - **N3: The gate test cannot notice a missing `uv sync` step** (`tests/test_check.py:12`): `"sync"` also matches `--no-sync`; use `"sync --locked"`.
 - **N4: Category order is documented but not pinned** (`tests/test_cookcli_contract.py:91`): the test compares dicts, which ignore order.
+
+### Round 2: APPROVED
+- **N1: The validation advice misses an unclosed brace** (`.claude/docs/cookcli-contract.md:17`): `Use @rice{1%kg` passes `cook recipe` and `cook shopping-list` with no warning and gives `rice` a null quantity; with a later ingredient on the line, that ingredient disappears into the unit. The import validator (`docs/design.md` § 8 step 4) must check for stray braces itself.
