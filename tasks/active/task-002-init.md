@@ -235,3 +235,11 @@ Docs:
 - **N1: Two parts of the "readable folder" check are not pinned** (`src/mealwyrm/roots.py:26`):
   dropping `not os.path.isdir(folder)` or `os.X_OK` passes the suite. Make the file in the test
   executable and add a mode 0o600 folder case.
+
+### Round 4: APPROVED
+- **N1: Cleanup after an interrupt is not pinned** (`src/mealwyrm/init.py:152`): changing `except
+  BaseException` to `except Exception` in `_create` passes the suite. The code is correct; a
+  `KeyboardInterrupt` case in `test_failure_midway_is_undone` would cover it.
+- **N2: Quoting of the `--store` path is not pinned** (`src/mealwyrm/init.py`, `_settings`):
+  replacing `toml_string(str(store))` with plain quotes passes the suite. A quote in the store
+  folder's name in `test_given_store` would cover it.
