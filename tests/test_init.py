@@ -109,10 +109,10 @@ def test_own_store_survives_a_move(tmp_path: Path) -> None:
 
 
 def test_given_store(tmp_path: Path) -> None:
-    store = make_store(Path.home() / "shop")
+    store = make_store(Path.home() / 'the "corner" shop')
     before = snapshot(store)
     instance = tmp_path / "meals"
-    assert main(["init", str(instance), "--store", "~/shop"]) == 0
+    assert main(["init", str(instance), "--store", '~/the "corner" shop']) == 0
     assert settings(instance) == {"store": str(store)}
     assert not (instance / "store").exists()
     assert (instance / "config" / "aisle.conf").resolve() == store / "aisle.conf"
@@ -284,6 +284,16 @@ def test_failure_midway_is_undone(
         patch.setattr(init_module, failing, fail)
         assert "disk full" in fails_unchanged(tmp_path, capsys, *args)
     assert main(["init", *args]) == 0
+
+
+def test_interrupt_is_undone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def interrupt(*_: object) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(init_module, "write_default", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        main(["init", str(tmp_path / "parent" / "meals")])
+    assert snapshot(tmp_path) == {}
 
 
 def test_failure_to_make_the_directory_is_undone(
