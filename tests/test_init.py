@@ -214,6 +214,21 @@ def test_directory_is_a_file(
     assert f"{tmp_path / 'meals'} is not a directory" in error
 
 
+def test_unreadable_directory(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "meals").mkdir(mode=0o300)
+    error = fails_unchanged(tmp_path, capsys, str(tmp_path / "meals"))
+    assert f"cannot read {tmp_path / 'meals'}" in error
+
+
+def test_path_that_is_not_utf8(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    error = fails_unchanged(tmp_path, capsys, str(tmp_path / "caf\udce9"))
+    assert "path is not valid UTF-8" in error
+
+
 def test_empty_directory_name(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -307,14 +322,16 @@ def test_recreating_the_default(
     assert f"It is the default instance, recorded in {default_file()}" in output
 
 
+@pytest.mark.parametrize("deleted", ["deleted", "file/deleted"])
 def test_deleted_default_is_replaced(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    deleted: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write_default(tmp_path / "deleted")
+    (tmp_path / "file").touch()
+    write_default(tmp_path / deleted)
     assert main(["init", str(tmp_path / "meals")]) == 0
     assert read_default() == tmp_path / "meals"
     output = capsys.readouterr().out
-    assert f"{tmp_path / 'deleted'}, no longer exists" in output
+    assert f"{tmp_path / deleted}, no longer exists" in output
 
 
 def test_malformed_default(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -336,6 +353,17 @@ def test_warns_when_environment_selects_another(
     assert main(["init", str(tmp_path / "meals")]) == 0
     warning = f"later commands will use {selected} instead"
     assert (warning in capsys.readouterr().out) is not same
+
+
+def test_relative_environment_naming_the_new_instance(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MEALWYRM_HOME", "meals")
+    assert main(["init", "meals"]) == 0
+    assert "later commands will use" not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("with_store", [True, False])

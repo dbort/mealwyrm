@@ -60,6 +60,22 @@ def test_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert find_instance(explicit) == explicit
 
 
+def test_relative_choice_becomes_absolute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    instance = make_instance(tmp_path / "meals")
+    monkeypatch.chdir(tmp_path)
+    assert find_instance(Path("meals")) == instance
+    monkeypatch.setenv("MEALWYRM_HOME", "meals")
+    assert find_instance() == instance
+
+
+def test_unreadable_default_file() -> None:
+    default_file().mkdir(parents=True)
+    with pytest.raises(MealwyrmError, match="cannot read the default instance"):
+        find_instance()
+
+
 def test_nothing_selected() -> None:
     with pytest.raises(MealwyrmError, match="run `mealwyrm init <dir>`"):
         find_instance()
