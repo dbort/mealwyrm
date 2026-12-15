@@ -224,3 +224,14 @@ Docs:
 - **N2: Three error branches for unusual input are untested**: an unreadable `<dir>`
   (`src/mealwyrm/init.py:131`), an unreadable recording file (`src/mealwyrm/instance.py:32`) and a
   path that is not UTF-8 (`src/mealwyrm/paths.py:21`).
+
+### Round 3: REJECTED
+- **F1: Making a relative `--store` path absolute is untested** (`src/mealwyrm/init.py:41`,
+  `tests/test_init.py:111`): every test passes an absolute or `~` path. Without `absolute_path`,
+  `mealwyrm init meals --store shop` would exit 0, record `store = "shop"` and leave
+  `config/aisle.conf` dangling, which CookCLI only warns about. The code is correct. Add a test that
+  changes directory, passes `--store` and `--recipes` as relative paths, and asserts the absolute
+  values in `mealwyrm.toml` and the link targets.
+- **N1: Two parts of the "readable folder" check are not pinned** (`src/mealwyrm/roots.py:26`):
+  dropping `not os.path.isdir(folder)` or `os.X_OK` passes the suite. Make the file in the test
+  executable and add a mode 0o600 folder case.
