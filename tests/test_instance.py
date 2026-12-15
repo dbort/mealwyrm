@@ -33,6 +33,20 @@ def test_default_round_trips_unusual_characters() -> None:
     assert read_default() == path
 
 
+def test_failed_write_keeps_the_old_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    write_default(Path("/srv/old"))
+
+    def fail(*_: object) -> None:
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", fail)
+        with pytest.raises(OSError, match="disk full"):
+            write_default(Path("/srv/new"))
+    assert read_default() == Path("/srv/old")
+    assert list(default_file().parent.iterdir()) == [default_file()]
+
+
 def test_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     explicit, home, default = (
         make_instance(tmp_path / name) for name in ("explicit", "env", "default")

@@ -40,14 +40,17 @@ def init_instance(
     if store is not None:
         store_folder = absolute_path(store, expand_user=True)
         _check_store(store_folder)
+        if instance.is_relative_to(store_folder):
+            raise MealwyrmError(
+                f"the instance ({instance}) must not be inside the store folder "
+                f"({store_folder})"
+            )
     old_default = read_default()
     home = home_from_environment()
     _check_vacant(instance)
 
     is_default = (
-        old_default is None
-        or old_default == instance
-        or not os.path.exists(old_default)
+        old_default is None or old_default == instance or _is_deleted(old_default)
     )
     _create(instance, store_folder, roots, record_default=is_default)
 
@@ -104,6 +107,17 @@ def _check_store(folder: Path) -> None:
             raise MealwyrmError(
                 f"cannot read store file {folder / name}: {error.strerror}"
             ) from error
+
+
+def _is_deleted(path: Path) -> bool:
+    try:
+        path.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except OSError:
+        # It may still exist, so it must not lose its place as the default.
+        return False
+    return False
 
 
 def _check_vacant(directory: Path) -> None:

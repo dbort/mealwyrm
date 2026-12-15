@@ -134,6 +134,16 @@ def test_incomplete_store(
     assert str(store / name) in error
 
 
+def test_instance_inside_the_store(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    store = make_store(tmp_path / "shop")
+    error = fails_unchanged(
+        tmp_path, capsys, str(store / "meals"), "--store", str(store)
+    )
+    assert "must not be inside the store folder" in error
+
+
 def test_recipe_roots(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     family = make_recipes(Path.home() / "recipes")
     friends = make_recipes(tmp_path / 'the "friends"')
@@ -239,6 +249,23 @@ def test_failure_midway_is_undone(
     assert main(["init", *args]) == 0
 
 
+def test_failure_to_make_the_directory_is_undone(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    instance = tmp_path / "parent" / "meals"
+    mkdir = Path.mkdir
+
+    def fail_at_instance(path: Path) -> None:
+        if path == instance:
+            raise PermissionError("Permission denied")
+        mkdir(path)
+
+    monkeypatch.setattr(Path, "mkdir", fail_at_instance)
+    assert "Permission denied" in fails_unchanged(tmp_path, capsys, str(instance))
+
+
 def test_later_init_keeps_the_default(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -249,6 +276,35 @@ def test_later_init_keeps_the_default(
     output = capsys.readouterr().out
     assert f"still {tmp_path / 'first'}, recorded in {default_file()}" in output
     assert "Set $MEALWYRM_HOME to select another instance" in output
+
+
+def test_inaccessible_default_is_kept(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    locked = tmp_path / "locked"
+    (locked / "first").mkdir(parents=True)
+    write_default(locked / "first")
+    locked.chmod(0)
+    try:
+        assert main(["init", str(tmp_path / "second")]) == 0
+    finally:
+        locked.chmod(0o700)
+    assert read_default() == locked / "first"
+    assert f"still {locked / 'first'}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_recreating_the_default(
+    existing: bool, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    instance = tmp_path / "meals"
+    write_default(instance)
+    if existing:
+        instance.mkdir()
+    assert main(["init", str(instance)]) == 0
+    assert read_default() == instance
+    output = capsys.readouterr().out
+    assert f"It is the default instance, recorded in {default_file()}" in output
 
 
 def test_deleted_default_is_replaced(
