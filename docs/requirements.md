@@ -19,7 +19,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
   `meals import <url|file|->`.
 - ✅ Pipeline: extract (URL via `recipe-scrapers`, fallback page text) → **one** LLM call
   (not an agent loop) producing `.cook` + draft catalog entries + `batch` tag, given Cooklang
-  LLM guidance and existing catalog/aisle names → validate (`cook doctor` + catalog check, one
+  LLM guidance and existing catalog/aisle names → validate (recipe validator + catalog check, one
   retry) → review/approve in `$EDITOR` (strict; empty = abort) → hidden commit.
 - ✅ LLM backend: user has Claude **Pro only (no API key)**. Pluggable `llm_command`; default
   `claude -p` (Claude Code CLI, logged in with Pro on the server; not `--bare`). Manual
@@ -162,10 +162,10 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 ## Architecture
 - ✅ Python CLI `meals`. Subcommands: `plan`, `import`, `rate`, `check` (+ helpers; see `design.md` § 4).
 - ✅ `plan` writes a standard Cooklang **`.menu`** file for the week (editable by hand).
-- ✅ **CookCLI** (pinned version) handles shopping-list aggregation, unit conversion, scaling,
-  aisle grouping (`aisle.conf`), pantry subtraction (`pantry.conf`), validation.
-- ✅ Our code: waste-aware planner, package rounding on top of CookCLI's list, Markdown output,
-  ingestion glue (`recipe-scrapers` → LLM → `cook doctor`).
+- ✅ **CookCLI** (pinned version) handles shopping-list aggregation, scaling, aisle grouping
+  (`aisle.conf`), pantry subtraction (`pantry.conf`), syntax validation.
+- ✅ Our code: waste-aware planner, unit conversion, stricter recipe validation, package rounding on top of CookCLI's list, Markdown output,
+  ingestion glue (`recipe-scrapers` → LLM → validator).
 - ✅ Contract test guarding CookCLI JSON output shape.
 
 ## Interface / form factor

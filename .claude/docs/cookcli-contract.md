@@ -19,6 +19,19 @@ What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. T
   `cook shopping-list <file> -f json` (run where the recipes it references exist), and read
   stderr for warnings such as ignored front matter.
 
+## Mistakes CookCLI accepts silently
+
+Each of these exits 0 with no warning from any `cook` command, so our recipe validator must
+detect it:
+
+- **Unclosed or stray brace.** `@rice{1%kg` loses the amount. In `@rice{1%kg and @salt{}`,
+  the unit becomes `kg and @salt{` and salt disappears.
+- **Missing braces on a multi-word name.** `@sour cream` is the ingredient `sour`.
+- **Amount that is not a plain number.** `{200g}`, `{200 g}`, `{1½%kg}` and `{1,5%kg}` become
+  `text` values, which never scale or add up. Text is legitimate only for amounts such as
+  `some`.
+- **Missing `servings`.** The recipe parses, but a menu cannot scale it (see below).
+
 ## `cook recipe <file>[:<factor>] -f json`
 
 - `metadata.map` holds the front matter as written. Only `servings` is rescaled by the
@@ -37,7 +50,9 @@ What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. T
   - `text`: `value` is a string, for amounts such as `@thyme{some}`.
 - Scaling multiplies numbers and ranges. Text and fixed quantities (`{=2%tsp}`) have
   `scalable: false` and do not change.
-- A recipe's name is written as in the file. Aisle synonyms apply only to the shopping list.
+- An ingredient used twice appears as two entries; sum them instead of keying by name.
+- Ingredient names are as written in the file. Aisle synonyms apply only to the shopping
+  list.
 
 ## `cook shopping-list <file.menu> -f json`
 

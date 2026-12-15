@@ -17,7 +17,9 @@ laptop ──ssh -t──▶ server
 ```
 
 Rule of thumb: if CookCLI can do it, shell out to CookCLI. Our code = planner + plan file +
-package rounding + Markdown + import glue.
+package rounding + unit conversion + Markdown + import glue. Read
+`.claude/docs/cookcli-contract.md` before writing code that calls `cook` or reads its output: it
+accepts several mistakes silently.
 
 ## 2. Data directory layout
 
@@ -69,7 +71,7 @@ contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 | `cli.py` | argparse entry point; subcommands below |
 | `config.py` | load/validate `meals.toml`, `packages.toml` (tomllib; tomlkit for writes) |
 | `cookcli.py` | the ONLY place that runs `cook`; typed wrappers + JSON parsing |
-| `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime |
+| `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime; the recipe validator shared by `check` and `import` |
 | `units.py` | quantity parsing (`400%g`), conversion of CookCLI's unnormalized amounts to a package's unit, using catalog `each`/`cup` |
 | `catalog.py` | package lookup, best package combo for a need, `contains`, keeps_days |
 | `waste.py` | waste score for a set of (recipe, servings) |
@@ -96,7 +98,7 @@ meals import <url|file|-> [--manual]                            # single import,
 meals import --bulk <file-of-urls|dir>                          # fast-follow: drafts → staging/
 meals review                                                    # fast-follow: walk staging/ drafts
 meals rate <recipe> <1-5> ["note"]
-meals check                                                     # cook doctor + catalog checks
+meals check                                                     # recipe validator + catalog checks
 meals note [--week ...] [--out-dir DIR]                         # re-render an accepted week
 ```
 
@@ -169,8 +171,9 @@ portions, malformed token, edited header/section markers, package line for ingre
    `{ "slug", "cook": "<.cook text>", "catalog": {<new entries TOML>}, "aisle": {...} }`.
 3. Run `llm_command` (stdin prompt; images/PDFs via file path + narrowly allowed Read tool) or
    `--manual` (print prompt, read pasted reply).
-4. Validate: `cook` on a temp dir (which command: `.claude/docs/cookcli-contract.md` § General)
-   + catalog coverage + TOML parse. One retry with errors appended.
+4. Validate: the recipe validator on a temp dir + catalog coverage + TOML parse. The validator
+   runs the `cook` commands in `.claude/docs/cookcli-contract.md` § General and adds our own
+   checks for § Mistakes CookCLI accepts silently. One retry with errors appended.
 5. Review in editor: recipe text + proposed catalog/aisle entries in one file; strict re-validate.
 6. Write files, commit.
 
