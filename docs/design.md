@@ -173,7 +173,8 @@ portions, malformed token, edited header/section markers, package line for ingre
    `--manual` (print prompt, read pasted reply).
 4. Validate: the recipe validator on a temp dir + catalog coverage + TOML parse. The validator
    runs `cook doctor validate --strict` and adds our own checks for the mistakes it misses
-   (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts silently). One retry with errors appended.
+   (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts silently). One retry with
+   errors appended.
 5. Review in editor: recipe text + proposed catalog/aisle entries in one file; strict re-validate.
 6. Write files, commit.
 

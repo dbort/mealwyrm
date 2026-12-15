@@ -18,6 +18,9 @@ What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. T
   It exits 1 on parse errors, missing references, ignored front matter and an unsupported
   `servings` value. Without `--strict` it reports the same problems but exits 0. Its report
   is text only, with no JSON output.
+- `--strict` does not catch a menu reference that cannot be scaled, such as a recipe without
+  `servings` or `{8 servings}` typed for `{8%servings}`. Only `cook shopping-list` warns, and
+  it lists the recipe's name in place of its ingredients, so treat that warning as an error.
 
 ## Mistakes CookCLI accepts silently
 
