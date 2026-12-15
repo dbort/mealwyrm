@@ -3,19 +3,6 @@
 Open milestones, in build order. Format and update rules: `.claude/docs/pipeline.md`
 § Roadmap. Architecture for every milestone: `design.md`.
 
-## M0: Skeleton
-
-Goal: a Python project with a real merge gate, a pinned CookCLI, and an instance
-(settings, menus and ratings, separate from recipes and store data) that the tool can create.
-
-**Status:** Tasks task-001, task-002
-
-- [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
-- [ ] task-002: create an instance with `mealwyrm init`, separate from recipes and store data
-
-**Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
-and `mealwyrm init <dir>` creates an instance.
-
 ## M1: Check
 
 **Status:** Planned

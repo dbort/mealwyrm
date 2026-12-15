@@ -4,7 +4,7 @@
 week of dinners for a given number of people, picks recipes that together use up
 ingredients sold in larger packages (minimizing spoiled leftovers), and renders a
 Markdown note with the plan and an aisle-grouped shopping list. Recipes are
-Cooklang files in a separate data directory, imported from URLs, photos, PDFs or
+Cooklang files in folders outside this repo, imported from URLs, photos, PDFs or
 pasted text by one LLM call and validated by code. It runs on the user's Linux
 server and is used over SSH. Product requirements: `docs/requirements.md`;
 architecture: `docs/design.md`; milestones: `docs/roadmap.md`; the reasons behind
@@ -37,12 +37,13 @@ destination).
 - **Static checker:** mypy with `strict = true`. Lint and format: ruff
   (`ruff check`, `ruff format --check`). Tests: pytest.
 - **External tools:** CookCLI (the `cook` binary) at a pinned version, installed
-  into the repo by a repo script; `git`; optionally the `claude` CLI as the default
+  into the repo by a repo script; optionally the `claude` CLI as the default
   `llm_command`. Code that runs `cook` lives in one module so its JSON contract has
   one home.
-- **Two repositories:** this repo holds the tool. The user's recipes, config,
-  menus and feedback live in a separate data directory (`docs/design.md`); tests
-  use fixture data directories, never a real one.
+- **Tool and data are separate:** this repo holds the tool. The user's config,
+  menus and feedback live in an instance, and recipes and store data in folders
+  that instances share (`docs/design.md` § 2); tests use fixture or temporary
+  instances, never a real one.
 - **Conventions the user named:**
   - Reuse before building: if CookCLI, Cooklang conventions or an existing library
     does the job, use it. Custom code is for the waste-aware planner and thin glue.
@@ -51,7 +52,7 @@ destination).
   - Files the user edits (plan file, import review) are parsed strictly: an
     unexpected edit is a clear error with a line number, never a guess.
   - Generated Markdown for the user uses bulleted lists, never tables.
-  - Storage (git in the data directory) is hidden from the user's workflow.
+  - Storage is hidden from the user's workflow, and `mealwyrm` never runs git.
   - Data files the project owns are TOML.
 
 ## Standing task-planning obligations

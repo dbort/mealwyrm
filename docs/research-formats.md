@@ -46,7 +46,7 @@ And if we roll our own, YAML or TOML?
   Not candidates.
 
 ### Full apps (Mealie, Tandoor, Paprika)
-- Server/GUI apps with their own DBs; don't fit "CLI + plain files in git". Not evaluated deeply.
+- Server/GUI apps with their own DBs; don't fit "CLI + plain files". Not evaluated deeply.
 
 ## YAML vs TOML (for whatever data files we own)
 | | YAML | TOML |

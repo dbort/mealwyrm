@@ -10,10 +10,10 @@ defines them; from then on, code owns each value and this doc names where it liv
 laptop ──ssh -t──▶ server
                     ├─ mealwyrm (Python CLI, our code)
                     │    ├─ calls ─▶ cook (CookCLI, pinned)      parse/scale/list/aisle/doctor
-                    │    ├─ calls ─▶ llm_command (claude -p)     import only
-                    │    └─ calls ─▶ git                         hidden auto-commit
-                    ├─ cook server ─▶ phone/tablet in kitchen  (reads same data dir)
-                    └─ data dir (git repo)
+                    │    └─ calls ─▶ llm_command (claude -p)     import only
+                    ├─ cook server ─▶ phone/tablet in kitchen  (reads the instance)
+                    ├─ instance: settings, menus, ratings
+                    └─ shared by instances: recipe roots, store folder
 ```
 
 Rule of thumb: if CookCLI can do it, shell out to CookCLI. Our code = planner + plan file +
@@ -21,55 +21,74 @@ package rounding + unit conversion + Markdown + import glue. Read
 `.claude/docs/cookcli-contract.md` before writing code that calls `cook` or reads its output: it
 accepts several mistakes silently.
 
-## 2. Data directory layout
+## 2. Data layout
+
+Data lives in three kinds of folder, so that several instances, possibly in different user
+accounts, can share recipes and store data:
+
+- An **instance** holds what belongs to one household or account: settings, diet rules, staples,
+  menus, ratings and import drafts. `mealwyrm init` creates it.
+- A **store folder** holds what depends on where people shop: package sizes and store aisles. An
+  instance uses exactly one and cannot override single entries, so a corrected size reaches
+  everyone. Someone who shops elsewhere uses another store folder.
+- A **recipe root** is a folder of recipes, and an instance can use several. `mealwyrm` writes only
+  imported recipes there, never caches or other files, and leaves the git state of a root that is a
+  repository to the user.
 
 ```
-mealwyrm-data/                     # git repo, path set by $MEALWYRM_HOME or config
-  recipes/*.cook                # Cooklang, one recipe per file (slug filenames)
+<instance>/
   config/
-    mealwyrm.toml                  # ours: settings (below)
-    packages.toml               # ours: package catalog
-    aisle.conf                  # CookCLI: store sections + synonyms (canonical names)
+    mealwyrm.toml               # ours: settings
     pantry.conf                 # CookCLI: staples list + [leftovers] (carryover, dated)
+    aisle.conf                  # link to the store folder's aisle.conf
+  recipes/<name>                # link to each recipe root; absent without roots
   menus/YYYY-MM-DD.menu         # accepted weekly plans (Cooklang .menu) = history
   feedback/YYYY-MM-DD.toml      # made/missed/rating/notes for that week
   staging/                      # bulk-import drafts awaiting review
+  store/                        # the store folder, unless `store` names another
+
+<store folder>/
+  packages.toml                 # ours: package catalog
+  aisle.conf                    # CookCLI: store sections + synonyms (canonical names)
+
+<recipe root>/**/*.cook         # Cooklang, one recipe per file (slug filenames)
 ```
 
-### `config/mealwyrm.toml` (initial keys)
-```toml
-people = 2
-recency_weeks = 3
-weeknight_max_minutes = 45
-weekend_days = ["sat", "sun"]
-batch_cap_per_week = 1
-leftover_keep_days = 4          # default keep window for cooked batches
-perishable_horizon_days = 7     # leftovers lasting longer than this aren't waste
-llm_command = "claude -p --output-format json"
-cook_server_url = "http://server:9080"
-[diet]
-exclude_ingredients = []
-exclude_categories = []         # matched against packages.toml `contains`
-dislike_ingredients = []
-dislike_penalty = 0.5
-```
+The starter files in `src/mealwyrm/templates/` document each format and list every setting.
 
-### `config/packages.toml`
-```toml
-[carrots]
-packages = ["1%lb", "2%lb"]
-each = "60%g"          # count → mass
-# cup = "240%g"        # volume → mass (per ingredient)
-keeps_days = 21
-contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
-```
+### Finding the instance
+
+A command uses the directory given with `--home`, else `$MEALWYRM_HOME`, else the user's default
+instance. The first `mealwyrm init` records the default in a file in the user's config directory
+(`default_file` in `instance.py`); `decisions.md` D21 gives the reason.
+
+### Paths and links
+
+- In `mealwyrm.toml`, `store` names the store folder and `[recipe_roots]` maps a name to each root's
+  folder. The comments in the starter file give the rules for paths and for unset values.
+- Subfolders of a root are searched, so one root can hold many cloned repositories. Roots must not
+  overlap each other or the instance.
+- The links exist because CookCLI reads one directory tree: `cook server` and `cook doctor` look
+  for aisles only in `config/aisle.conf`. `mealwyrm` manages everything in `recipes/`, which never
+  holds recipe files.
+
+### Recipe names and the import target
+
+- A recipe's full name is `<root>/<path in the root>`. Saved menus and feedback use it, so a root's
+  folder can move without breaking them. The plan file uses the short file name while that is
+  unique; an ambiguous short name is an error that lists the choices.
+- Imports go to the root named by `import_root`, or by `--to` for one import, and never to any
+  other root. Neither is needed with one root.
 
 ## 3. Python package layout (`mealwyrm/`)
 
 | Module | Responsibility |
 |---|---|
 | `cli.py` | argparse entry point; subcommands below |
-| `config.py` | load/validate `mealwyrm.toml`, `packages.toml` (tomllib; tomlkit for writes) |
+| `init.py`, `templates/` | create an instance from the starter files |
+| `instance.py` | find the instance; the recorded default |
+| `roots.py` | checks on recipe root names and folders |
+| `config.py` | load/validate the instance's `mealwyrm.toml` and the store's `packages.toml` (tomllib; tomlkit for writes) |
 | `cookcli.py` | the ONLY place that runs `cook`; typed wrappers + JSON parsing |
 | `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime; the recipe validator shared by `check` and `import` |
 | `units.py` | quantity parsing (`400%g`), conversion of CookCLI's unnormalized amounts to a package's unit, using catalog `each`/`cup` |
@@ -84,24 +103,26 @@ contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 | `pantry.py` | read/write `pantry.conf` carryover (dated; expire by keeps_days) |
 | `feedback.py` | "last time" section + `rate`; per-week TOML |
 | `render.py` | Markdown note (bullets only, no tables), links to cook server |
-| `store.py` | hidden git: auto-commit after mutating commands |
 | `ingest/` | `extract.py` (recipe-scrapers, PDF/image passthrough), `llm.py` (runs `llm_command`, JSON in/out, `--manual`), `prompt.md`, `review.py` |
 
 Dependencies: `recipe-scrapers`, `requests`, `tomlkit`. `pyproject.toml` owns the minimum Python
 version and the dev tools.
-External binaries: CookCLI (pinned version, installed by a setup script), git, `claude` (optional).
+External binaries: CookCLI (pinned version, installed by a setup script), `claude` (optional).
 
 ## 4. Commands
 
 ```
+mealwyrm init <dir> [--store DIR] [--recipes NAME=DIR]...          # create an instance
 mealwyrm plan [--people N] [--week YYYY-MM-DD] [--out-dir DIR]   # editor loop → .menu + note
-mealwyrm import <url|file|-> [--manual]                            # single import, editor review
+mealwyrm import <url|file|-> [--manual] [--to ROOT]                # single import, editor review
 mealwyrm import --bulk <file-of-urls|dir>                          # fast-follow: drafts → staging/
 mealwyrm review                                                    # fast-follow: walk staging/ drafts
 mealwyrm rate <recipe> <1-5> ["note"]
 mealwyrm check                                                     # recipe validator + catalog checks
 mealwyrm note [--week ...] [--out-dir DIR]                         # re-render an accepted week
 ```
+
+Every command except `init` takes `--home DIR` to select an instance.
 
 ## 5. The planner (the novel part)
 
@@ -163,7 +184,7 @@ portions, malformed token, edited header/section markers, package line for ingre
    slots → re-open. Unchanged save ⇒ accept.
 4. On accept: write `menus/<date>.menu`; feedback; update carryover in `pantry.conf`;
    `cook shopping-list` (JSON) on the menu with a staples-only pantry → `shopping.py` →
-   `render.py` → stdout / `--out-dir`; `store.py` commit.
+   `render.py` → stdout / `--out-dir`.
 
 ## 8. Import flow (`mealwyrm import`)
 1. Extract: URL → fetch + `recipe-scrapers` (`wild_mode` fallback → raw text). File/stdin → pass.
@@ -177,7 +198,7 @@ portions, malformed token, edited header/section markers, package line for ingre
    (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts silently). One retry with
    errors appended.
 5. Review in editor: recipe text + proposed catalog/aisle entries in one file; strict re-validate.
-6. Write files, commit.
+6. Write the recipe to the import root and the approved entries to the store folder.
 
 Bulk (fast-follow): run steps 1–4 for each source into `staging/` (dedupe proposed catalog entries
 across drafts); `mealwyrm review` walks drafts one at a time (resumable).
@@ -190,7 +211,7 @@ across drafts); `mealwyrm review` walks drafts one at a time (resumable).
   initial greedy; deterministic for a fixed seed.
 - **Waste/packages**: unit tests for package-combo selection and conversions.
 - **Import**: fake `llm_command` (script returning canned JSON) → full pipeline without an LLM.
-- Fixture data repo with ~10 recipes + catalog under `tests/fixtures/`.
+- Fixture instance with ~10 recipes + catalog under `tests/fixtures/`.
 
 ## 10. Open implementation questions
 - CookCLI's JSON shapes, `.menu` support, units, server URLs and `pantry.conf` rules are

@@ -20,7 +20,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ Pipeline: extract (URL via `recipe-scrapers`, fallback page text) → **one** LLM call
   (not an agent loop) producing `.cook` + draft catalog entries + `batch` tag, given Cooklang
   LLM guidance and existing catalog/aisle names → validate (recipe validator + catalog check, one
-  retry) → review/approve in `$EDITOR` (strict; empty = abort) → hidden commit.
+  retry) → review/approve in `$EDITOR` (strict; empty = abort) → save.
 - ✅ LLM backend: user has Claude **Pro only (no API key)**. Pluggable `llm_command`; default
   `claude -p` (Claude Code CLI, logged in with Pro on the server; not `--bare`). Manual
   copy/paste fallback (`--manual`). Build-time check: image/PDF reading via `claude -p`.
@@ -30,11 +30,12 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
   reports problems clearly.
 - ✅ Recipe store is **machine-first** (designed for the tool/agent), **human-readable second**.
   Not an Obsidian vault.
-- ✅ Store is **version-controlled in git**.
+- ✅ Recipes live in one or more **recipe folders**, separate from settings and menus. Several
+  household members or accounts can share them, and a folder may be someone else's repository.
 - ✅ Recipe format: **Cooklang** (`.cook`), one file per recipe. Ingredient lists are derived by
   parsing; no separate ingredient list or DB (a DB index is an optional later optimization).
 - ✅ Any data files we own use **TOML** (preferred over YAML).
-- ✅ Package-size/shelf-life data: our own `config/packages.toml` (see catalog section).
+- ✅ Package-size/shelf-life data: our own `packages.toml` in the store folder (see catalog section).
 
 ## Configuration
 - ✅ `config/mealwyrm.toml` (TOML): default people, batch cap per week, recency weeks, weeknight
@@ -50,7 +51,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ v1: data layout + config + pinned CookCLI; `import` (+ `--manual`); `plan` (planner, editor
   loop, batches, overrides, skip, perishable sort, last-time feedback); shopping list (packages,
   probably-have, carryover); Markdown output (stdout / `--out-dir`, `cook server` links); `rate`;
-  `check`; hidden git auto-commit.
+  `check`.
 - ✅ Fast-follow (before real use): bulk import.
 - ✅ Later: ratings-aware planning, web/mobile UI, laptop-side sync, nutrition/macros.
 - ✅ Never: cost tracking, breakfast/lunch, multi-user, per-person/frequency/day-of-week rules.
@@ -61,9 +62,10 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ Deterministic code over agents; LLM only for ingestion/normalization.
 
 ## Ingredient / package catalog
-- ✅ `config/packages.toml` (TOML, Cooklang `%` quantity syntax): per ingredient, purchasable
+- ✅ `packages.toml` (TOML, Cooklang `%` quantity syntax): per ingredient, purchasable
   `packages`, conversions (`each`, `cup`, …) for count/volume → weight, `keeps_days`.
-- ✅ Single store; one set of package sizes.
+- ✅ One store per instance, with one set of package sizes. Instances that shop at the same store
+  can share it (`design.md` § 2).
 - ✅ Staples (salt, oil, spices) live in Cooklang `pantry.conf`; excluded from waste scoring.
 - ✅ Ingredient with no catalog entry ⇒ buy exact amount, no waste penalty (graceful degradation).
 - ✅ On import, the LLM proposes catalog entries for new ingredients; **user approves/edits in the
@@ -72,15 +74,17 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
   the tool updates the catalog and offers to recompute the list or re-plan.
 
 ## UX principles
-- ✅ Storage/sync (git) is **hidden**. Users never review diffs or commits.
+- ✅ Storage is **hidden**. Users never review diffs or commits.
 
 ## Deployment & storage
-- ✅ Single data folder on the server: `recipes/*.cook`, `config/` (aisle.conf, pantry.conf,
-  packages.toml, mealwyrm.toml), past `.menu` files, feedback logs.
-- ✅ Git in that folder **only for history/backup**: tool auto-commits after each mutating
-  command. No multi-device sync in v1.
-- ✅ `cook server` serves the same folder.
-- 💭 Later maybe: laptop-side CLI with hidden git push/pull sync (option A).
+- ✅ All data is on the server, split into an **instance** per household or account, **recipe
+  folders** and a **store folder** (contents and layout: `design.md` § 2).
+- ✅ Several instances, possibly in different user accounts, can share recipe folders and a store
+  folder.
+- ✅ `mealwyrm init <dir>` creates an instance. The first one is the user's default.
+- ✅ Backup is left to the server. No multi-device sync in v1.
+- ✅ `cook server` serves an instance, including its recipe folders.
+- 💭 Later maybe: laptop-side CLI that syncs with the server.
 
 ## Planning
 - ✅ Review happens by editing a generated **plan file in `$EDITOR`**, `git rebase -i` style
@@ -160,7 +164,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - 💭 Later maybe: pre-scaled Markdown exports per night next to the weekly note.
 
 ## Architecture
-- ✅ Python CLI `mealwyrm`. Subcommands: `plan`, `import`, `rate`, `check` (+ helpers; see
+- ✅ Python CLI `mealwyrm`. Subcommands: `init`, `plan`, `import`, `rate`, `check` (+ helpers; see
   `design.md` § 4).
 - ✅ `plan` writes a standard Cooklang **`.menu`** file for the week (editable by hand).
 - ✅ **CookCLI** (pinned version) handles shopping-list aggregation, scaling, aisle grouping

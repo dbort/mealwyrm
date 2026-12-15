@@ -2,7 +2,7 @@
 
 What `mealwyrm` may rely on from the `cook` binary, observed with CookCLI 0.43.0. The pin is
 `VERSION` in `tools/install_cookcli.py`; re-check this file when it changes.
-`tests/test_cookcli_contract.py` pins the JSON shapes, using the data directory in
+`tests/test_cookcli_contract.py` pins the JSON shapes, using the instance in
 `tests/fixtures/data/`.
 
 ## General
@@ -14,13 +14,29 @@ What `mealwyrm` may rely on from the `cook` binary, observed with CookCLI 0.43.0
 - Only `cook shopping-list` exits 1 on a reference to a missing recipe. `cook recipe` exits
   0 without a warning and returns the reference as an ingredient whose `reference` is not
   null.
-- `cook doctor validate --strict -b <data dir>` is the command to validate recipes and menus.
+- `cook doctor validate --strict -b <instance>` is the command to validate recipes and menus.
   It exits 1 on parse errors, missing references, ignored front matter and an unsupported
   `servings` value. Without `--strict` it reports the same problems but exits 0. Its report
   is text only, with no JSON output.
 - `--strict` does not catch a menu reference that cannot be scaled, such as a recipe without
   `servings` or `{8 servings}` typed for `{8%servings}`. Only `cook shopping-list` warns, and
   it lists the recipe's name in place of its ingredients, so treat that warning as an error.
+
+## Base directory, links and references
+
+The base directory is the one `cook` runs in, or `--base-path`. For `mealwyrm` it is the instance.
+
+- `cook shopping-list`, `cook doctor validate` and `cook server` follow links in the base
+  directory. Recipes with the same name in different linked folders stay distinct.
+- A dangling link to a recipe folder is skipped without a warning.
+- A menu reference by absolute path lists the path as an item, with exit status 0. One that leaves
+  the base directory through `../` is not found.
+- In a recipe, `@./x` is relative to the base directory and `@../x` to the recipe's own file. A
+  recipe that uses `@./x` for a neighbor in its own repository works there and fails with "Recipe
+  not found" through a link.
+- In a recipe, a `@../x` that leaves the base directory is dropped from the shopping list with its
+  ingredients. The exit status is 0 and only a warning says so; `cook doctor validate --strict`
+  exits 1.
 
 ## Mistakes CookCLI accepts silently
 
@@ -59,10 +75,10 @@ our recipe validator must detect it:
 
 ## `cook shopping-list <file.menu> -f json`
 
-- Accepts a `.menu` file. Run it from the data directory, or pass `--base-path`; either way
+- Accepts a `.menu` file. Run it from the instance, or pass `--base-path`; either way
   it reads `config/aisle.conf` and `config/pantry.conf` there.
-- A menu refers to a recipe as `@./recipes/<slug>{8%servings}`, relative to the data
-  directory, and the quantity scales the recipe to that many servings, fractions included.
+- A menu refers to a recipe as `@./recipes/<slug>{8%servings}`, relative to the
+  base directory, and the quantity scales the recipe to that many servings, fractions included.
   `{2}` is a plain factor and `{}` is the recipe as written.
 - A recipe without a whole number of `servings` cannot be scaled by `%servings`. The list
   then contains the recipe's name as an item in place of its ingredients, with exit status 0
@@ -74,6 +90,12 @@ our recipe validator must detect it:
   (`yellow onions | onions`) is merged under the first name on its line.
 - **No unit conversion.** Amounts are summed only within the same unit: `g` and `lb`, and
   even `g` and `kg`, stay separate entries of one item. `units.py` must normalize.
+
+## `config/aisle.conf`
+
+- Comments start with `//`. A `#` line is read as an ingredient.
+- If the file is missing, or is a dangling link, CookCLI only warns and every item lands in
+  `other`. A missing file given with `--aisle` exits 1.
 
 ## `config/pantry.conf`
 
@@ -88,7 +110,7 @@ our recipe validator must detect it:
 
 ## `cook server`
 
-- A recipe page is `/recipe/<path in the data directory without .cook>`, for example
+- A recipe page is `/recipe/<path in the instance without .cook>`, for example
   `/recipe/recipes/bean-chili`. `?scale=2` is accepted.
 - It listens on 127.0.0.1 unless given `--host`. A request that uses a host name rather
   than an IP address also needs that origin allowed, as in
