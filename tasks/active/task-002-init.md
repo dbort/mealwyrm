@@ -195,3 +195,21 @@ Docs:
 - [x] Docs: design, requirements, decisions, CookCLI contract, `CLAUDE.md`
 
 ## Review log
+
+### Round 1: REJECTED
+- **F1: Rollback when a directory cannot be created is untested** (`src/mealwyrm/init.py:148`): the
+  guard for a `mkdir` that fails before the instance exists can be replaced with `if True` and the
+  suite passes; `_empty` would then raise `FileNotFoundError`, hiding "Permission denied" and
+  skipping removal of parents already made. Add a test with an unwritable parent.
+- **F2: Keeping the old default when recording fails is untested** (`src/mealwyrm/instance.py`,
+  `write_default`): `partial = file` or dropping the `unlink` passes the suite. Add a test that
+  makes the write or rename fail and asserts the old record is intact and no extra file remains.
+- **F3: Recreating the recorded default is untested** (`src/mealwyrm/init.py:54`, `:73`): removing
+  the `old_default == instance` handling passes the suite. Test it with the directory missing and
+  with it empty, and assert the message.
+- **F4: `mealwyrm` with no subcommand is untested** (`src/mealwyrm/cli.py`): disabling the branch
+  passes the suite although the plain command would crash. Add a `main([])` test.
+- **N1: A store folder that contains the new instance is accepted** (`src/mealwyrm/init.py:45`): init
+  then adds the instance to the store folder, which the Must Have says is left unchanged.
+- **N2: An inaccessible default counts as deleted** (`src/mealwyrm/init.py:55`): `os.path.exists` is
+  also False on a permission error, so init would replace a default that still exists.
