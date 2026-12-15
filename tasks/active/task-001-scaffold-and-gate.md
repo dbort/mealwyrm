@@ -73,3 +73,10 @@ before any code depends on them.
 - [x] Contract doc, `docs/design.md` § 10
 
 ## Review log
+
+### Round 1: REJECTED
+- **F1: Contract doc wrongly says `cook recipe` fails on a missing recipe reference** (`.claude/docs/cookcli-contract.md:13`): only `shopping-list` exits 1; `cook recipe` exits 0 silently and returns the reference as an ingredient. Blocks because the doc must record observed behavior, and an import validator built from its advice would accept a dangling reference.
+- **N1: `cook server` section omits the host-name restriction** (`.claude/docs/cookcli-contract.md:72`): with `--host` alone, a request by host name gets a 403; it also needs `--cors-origin`.
+- **N2: `design.md` § 2 still describes a `[staples]` section** (`docs/design.md`): staples are a top-level list, and the same list under a `[staples]` header is rejected.
+- **N3: The gate test cannot notice a missing `uv sync` step** (`tests/test_check.py:12`): `"sync"` also matches `--no-sync`; use `"sync --locked"`.
+- **N4: Category order is documented but not pinned** (`tests/test_cookcli_contract.py:91`): the test compares dicts, which ignore order.
