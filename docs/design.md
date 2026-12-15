@@ -60,14 +60,12 @@ The starter files in `src/mealwyrm/templates/` document each format and list eve
 
 A command uses the directory given with `--home`, else `$MEALWYRM_HOME`, else the user's default
 instance. The first `mealwyrm init` records the default in a file in the user's config directory
-(`default_file` in `instance.py`), because `ssh server mealwyrm plan` often does not load the
-shell profile that would set a variable.
+(`default_file` in `instance.py`); `decisions.md` D21 gives the reason.
 
 ### Paths and links
 
-- In `mealwyrm.toml`, `store` names the store folder; unset means `store/` in the instance.
-  `[recipe_roots]` maps a name to each root's folder (`family = "~/recipes"`). Paths may start with
-  `~`, and a relative path is relative to the instance.
+- In `mealwyrm.toml`, `store` names the store folder and `[recipe_roots]` maps a name to each root's
+  folder. The comments in the starter file give the rules for paths and for unset values.
 - Subfolders of a root are searched, so one root can hold many cloned repositories. Roots must not
   overlap each other or the instance.
 - The links exist because CookCLI reads one directory tree: `cook server` and `cook doctor` look

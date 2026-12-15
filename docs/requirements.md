@@ -65,7 +65,7 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ `packages.toml` (TOML, Cooklang `%` quantity syntax): per ingredient, purchasable
   `packages`, conversions (`each`, `cup`, …) for count/volume → weight, `keeps_days`.
 - ✅ One store per instance, with one set of package sizes. Instances that shop at the same store
-  share it, so a corrected size reaches everyone.
+  can share it (`design.md` § 2).
 - ✅ Staples (salt, oil, spices) live in Cooklang `pantry.conf`; excluded from waste scoring.
 - ✅ Ingredient with no catalog entry ⇒ buy exact amount, no waste penalty (graceful degradation).
 - ✅ On import, the LLM proposes catalog entries for new ingredients; **user approves/edits in the
@@ -77,11 +77,8 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ Storage is **hidden**. Users never review diffs or commits.
 
 ## Deployment & storage
-- ✅ All data is on the server, split three ways (layout: `design.md` § 2):
-  - an **instance** per household or account: settings, diet rules, staples, past `.menu` files,
-    feedback logs, import drafts;
-  - **recipe folders**, which hold only recipes;
-  - a **store folder**: package sizes and store aisles.
+- ✅ All data is on the server, split into an **instance** per household or account, **recipe
+  folders** and a **store folder** (contents and layout: `design.md` § 2).
 - ✅ Several instances, possibly in different user accounts, can share recipe folders and a store
   folder.
 - ✅ `mealwyrm init <dir>` creates an instance. The first one is the user's default.

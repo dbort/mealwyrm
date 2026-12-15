@@ -22,7 +22,8 @@ def default_file() -> Path:
 def read_default() -> Path | None:
     """Return the recorded default instance, or None if none is recorded.
 
-    The directory may no longer exist. Raises MealwyrmError if the file is malformed.
+    The directory may no longer exist. Raises MealwyrmError if the file is unreadable or
+    malformed.
     """
     file = default_file()
     try:
