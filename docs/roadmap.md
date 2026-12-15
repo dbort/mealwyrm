@@ -6,12 +6,12 @@ Open milestones, in build order. Format and update rules: `.claude/docs/pipeline
 ## M0: Skeleton
 
 Goal: a Python project with a real merge gate, a pinned CookCLI, and an instance
-(config, menus and ratings, separate from recipes) that the tool can create.
+(settings, menus and ratings, separate from recipes and store data) that the tool can create.
 
 **Status:** Tasks task-001, task-002
 
 - [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
-- [ ] task-002: create an instance with `meals init`, separate from recipes
+- [ ] task-002: create an instance with `meals init`, separate from recipes and store data
 
 **Done when:** `tools/check` is green on `main`, contract tests pin CookCLI's JSON shapes,
 and `meals init <dir>` creates an instance.
@@ -25,6 +25,8 @@ and `meals init <dir>` creates an instance.
   resolve short and full recipe names. Errors CookCLI would not report: a missing or unreadable
   root (it skips dangling links silently), and roots that overlap, which would list every recipe
   twice. Decide what happens to old menus when a root is renamed or removed.
+- Store folder: read `store`, and keep the `config/aisle.conf` link in step with it. A missing
+  folder or file is an error.
 - Keep caches in the instance, never in a recipe root: roots are shared and may be read-only.
 - Decide how to support recipes that reference a neighbor as `@./x`. They work in their own
   repository but fail through a link, and one such recipe fails the whole shopping list.
@@ -43,6 +45,8 @@ and `meals init <dir>` creates an instance.
 
 - `cookcli.py` wrappers for recipe and shopping-list JSON, `menu.py`, `shopping.py` (package
   rounding, staples), `render.py` (bulleted Markdown, no tables).
+- Pass the store's aisle file with `--aisle`, which fails if it is missing. CookCLI only warns
+  about a missing `config/aisle.conf`, and the list loses its sections.
 - `units.py`: CookCLI never converts units, so one item can need `g` and `lb` at once.
 - `cookcli.py` must surface CookCLI's warnings: some mean a wrong list with exit status 0
   (`.claude/docs/cookcli-contract.md`).
@@ -70,8 +74,11 @@ and `meals init <dir>` creates an instance.
   from. Create the file exclusively, because another account may import into the same root.
 - New recipe files follow the user's umask so that other accounts can read them. Python's
   `tempfile` creates files only their owner can read, and a rename keeps that.
-- An instance can see recipes that another instance imported, with ingredients missing from its
-  own catalog. Decide how to offer those entries, since no import ran there.
+- Accepted catalog entries go to the shared store folder. Another account may be writing there, so
+  lock it, re-read before writing, and keep the file readable and writable for others. M6's
+  package corrections need the same.
+- Recipes from a cloned repository, or imported with a different store, have ingredients that this
+  store's catalog lacks. Decide how to offer those entries, since no import ran here.
 - Validation reuses M1's recipe validator, and the prompt asks for what it enforces.
 - Extract (recipe-scrapers, file and stdin passthrough), prompt, `llm.py` running
   `llm_command`, `--manual`, validation with one retry, review in `$EDITOR`.
