@@ -10,11 +10,14 @@ What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. T
 - JSON goes to stdout and warnings go to stderr. Several warnings below mean the output is
   wrong for our purposes while the exit status is still 0, so a wrapper must not discard
   stderr.
-- `cook recipe` and `cook shopping-list` exit 1 on a recipe that does not parse or a
-  reference to a missing recipe.
+- `cook recipe` and `cook shopping-list` exit 1 on a recipe that does not parse.
+- Only `cook shopping-list` exits 1 on a reference to a missing recipe. `cook recipe` exits
+  0 without a warning and returns the reference as an ingredient whose `reference` is not
+  null.
 - `cook doctor validate` exits 0 even when it reports errors, and has no JSON output. To
-  validate one recipe, use the exit status of `cook recipe <file> -f json`, and read stderr
-  for warnings such as ignored front matter.
+  validate one recipe, require exit status 0 from both `cook recipe <file> -f json` and
+  `cook shopping-list <file> -f json` (run where the recipes it references exist), and read
+  stderr for warnings such as ignored front matter.
 
 ## `cook recipe <file>[:<factor>] -f json`
 
@@ -69,5 +72,6 @@ What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. T
 
 - A recipe page is `/recipe/<path in the data directory without .cook>`, for example
   `/recipe/recipes/bean-chili`. `?scale=2` is accepted.
-- It listens on 127.0.0.1 unless told otherwise, so reaching it from another device needs
-  its host option.
+- It listens on 127.0.0.1 unless given `--host`. A request that uses a host name rather
+  than an IP address also needs that origin allowed, as in
+  `--cors-origin http://server:9080`, or the server answers 403.

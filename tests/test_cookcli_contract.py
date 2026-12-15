@@ -91,6 +91,9 @@ def test_scaled_recipe() -> None:
 
 def test_menu_shopping_list() -> None:
     categories = cook_json("shopping-list", "menus/2026-12-14.menu")
+    # Order matters: it is the order of store sections in aisle.conf.
+    names = [category["category"] for category in categories]
+    assert names == ["produce", "meat", "dairy", "other"]
     amounts = {
         category["category"]: {
             item["name"]: [

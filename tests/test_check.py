@@ -9,7 +9,7 @@ import pytest
 
 CHECK = Path(__file__).resolve().parent.parent / "tools" / "check"
 STEPS = [
-    "sync",
+    "sync --locked",
     "ruff format --check",
     "ruff check",
     "mypy",

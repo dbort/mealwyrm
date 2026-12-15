@@ -28,7 +28,7 @@ meals-data/                     # git repo, path set by $MEALS_HOME or config
     meals.toml                  # ours: settings (below)
     packages.toml               # ours: package catalog
     aisle.conf                  # CookCLI: store sections + synonyms (canonical names)
-    pantry.conf                 # CookCLI: [staples] + [leftovers] (carryover, dated)
+    pantry.conf                 # CookCLI: staples list + [leftovers] (carryover, dated)
   menus/YYYY-MM-DD.menu         # accepted weekly plans (Cooklang .menu) = history
   feedback/YYYY-MM-DD.toml      # made/missed/rating/notes for that week
   staging/                      # bulk-import drafts awaiting review
