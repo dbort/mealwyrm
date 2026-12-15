@@ -21,10 +21,11 @@ and `meals init <dir>` creates an instance.
 **Status:** Planned
 
 - Load and validate `meals.toml` and `packages.toml`. Add the `--home <dir>` option.
-- Recipe roots: read `[recipe_roots]`, keep the links under `recipes/` in step with it, and
-  resolve short and full recipe names. Errors CookCLI would not report: a missing or unreadable
-  root (it skips dangling links silently), and roots that overlap, which would list every recipe
-  twice. Reuse the checks behind `meals init --recipes`. Decide what happens to old menus when a root is renamed or removed.
+- Recipe roots: read `[recipe_roots]`, keep the links under `recipes/` in step with it (`meals
+  init` creates no `recipes/` when it is given no roots), and resolve short and full recipe names.
+  Errors CookCLI would not report: a missing or unreadable root (it skips dangling links silently),
+  and roots that overlap, which would list every recipe twice. Reuse the checks behind `meals init
+  --recipes`. Decide what happens to old menus when a root is renamed or removed.
 - Store folder: read `store`, and keep the `config/aisle.conf` link in step with it. A missing
   folder or file is an error.
 - Keep caches in the instance, never in a recipe root: roots are shared and may be read-only.
@@ -37,7 +38,7 @@ and `meals init <dir>` creates an instance.
   for the mistakes it misses (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts
   silently). M3 reuses it.
 
-**Done when:** `meals check` reports each class of problem in a fixture data directory.
+**Done when:** `meals check` reports each class of problem in a fixture instance.
 
 ## M2: Shopping list from a hand-written menu
 
