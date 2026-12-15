@@ -204,7 +204,8 @@ Each entry: question → answer → rationale/implications. Newest at the bottom
 
 ## D19: CookCLI does less than assumed (2026-12-14)
 - **Found** while pinning CookCLI (task-001): it never converts units, and `cook doctor validate`
-  exits 0 on errors and misses several mistakes that corrupt amounts. Details:
+  misses several mistakes that corrupt amounts, such as an unclosed brace. Details:
   `.claude/docs/cookcli-contract.md`.
-- **Implications:** our code converts units and has its own recipe validator on top of `cook`,
-  shared by `meals check` and import. This replaces `cook doctor` as the validator in D5 and D17.
+- **Implications:** our code converts units, and a recipe validator shared by `meals check` and
+  import adds checks for those mistakes to `cook doctor validate --strict`. This extends the
+  validation in D5 and D17.

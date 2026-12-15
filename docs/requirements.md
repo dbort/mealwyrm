@@ -164,8 +164,9 @@ _Status legend: ✅ confirmed by user · 💭 assumed / proposed, not yet confir
 - ✅ `plan` writes a standard Cooklang **`.menu`** file for the week (editable by hand).
 - ✅ **CookCLI** (pinned version) handles shopping-list aggregation, scaling, aisle grouping
   (`aisle.conf`), pantry subtraction (`pantry.conf`), syntax validation.
-- ✅ Our code: waste-aware planner, unit conversion, stricter recipe validation, package rounding on top of CookCLI's list, Markdown output,
-  ingestion glue (`recipe-scrapers` → LLM → validator).
+- ✅ Our code: waste-aware planner, unit conversion, recipe checks CookCLI lacks, package rounding
+  on top of CookCLI's list, Markdown output, ingestion glue (`recipe-scrapers` → LLM →
+  validator).
 - ✅ Contract test guarding CookCLI JSON output shape.
 
 ## Interface / form factor

@@ -25,8 +25,9 @@ and `meals init <dir>` creates a committed data directory.
 
 - Load and validate `meals.toml` and `packages.toml`.
 - `meals check`: the recipe validator plus catalog coverage of every recipe ingredient. The
-  validator cannot rely on `cook doctor`; it must cover `.claude/docs/cookcli-contract.md`
-  § General and § Mistakes CookCLI accepts silently. M3 reuses it.
+  validator is `cook doctor validate --strict` (the flag makes errors fail) plus our own checks
+  for the mistakes it misses (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts
+  silently). M3 reuses it.
 
 **Done when:** `meals check` reports each class of problem in a fixture data directory.
 

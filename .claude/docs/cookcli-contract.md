@@ -14,15 +14,15 @@ What `meals` may rely on from the `cook` binary, observed with CookCLI 0.43.0. T
 - Only `cook shopping-list` exits 1 on a reference to a missing recipe. `cook recipe` exits
   0 without a warning and returns the reference as an ingredient whose `reference` is not
   null.
-- `cook doctor validate` exits 0 even when it reports errors, and has no JSON output. To
-  validate one recipe, require exit status 0 from both `cook recipe <file> -f json` and
-  `cook shopping-list <file> -f json` (run where the recipes it references exist), and read
-  stderr for warnings such as ignored front matter.
+- `cook doctor validate --strict -b <data dir>` is the command to validate recipes and menus.
+  It exits 1 on parse errors, missing references, ignored front matter and an unsupported
+  `servings` value. Without `--strict` it reports the same problems but exits 0. Its report
+  is text only, with no JSON output.
 
 ## Mistakes CookCLI accepts silently
 
-Each of these exits 0 with no warning from any `cook` command, so our recipe validator must
-detect it:
+`cook doctor validate --strict` and `cook recipe` accept each of these without a warning, so
+our recipe validator must detect it:
 
 - **Unclosed or stray brace.** `@rice{1%kg` loses the amount. In `@rice{1%kg and @salt{}`,
   the unit becomes `kg and @salt{` and salt disappears.
