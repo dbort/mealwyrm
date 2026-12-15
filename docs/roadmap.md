@@ -10,7 +10,7 @@ tool can create and commit to.
 
 **Status:** Tasks task-001
 
-- [ ] task-001: scaffold the project, make `tools/check` real, pin CookCLI
+- [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
 
 Scope not yet covered by a task:
 - `meals init`: create an empty data directory (layout in `design.md` § 2) as a git repo.

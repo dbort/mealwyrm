@@ -12,26 +12,26 @@ contract tests. Later milestones build on CookCLI's JSON, so its shapes are reco
 before any code depends on them.
 
 ## Must Have
-- [ ] `uv run meals --help` and `uv run meals --version` exit 0; `--version` prints the
+- [x] `uv run meals --help` and `uv run meals --version` exit 0; `--version` prints the
       package version.
-- [ ] `tools/check` runs, through `uv`, `ruff format --check`, `ruff check`, `mypy` with
+- [x] `tools/check` runs, through `uv`, `ruff format --check`, `ruff check`, `mypy` with
       `strict = true`, and `pytest`, and meets every rule in `.claude/docs/pipeline.md`
       § Checks (any working directory, exit 0 only when all ran and passed, missing tool
       fails, `--smoke` accepted, `--offline` accepted).
-- [ ] A repo script installs the pinned CookCLI release into a gitignored directory inside the
+- [x] A repo script installs the pinned CookCLI release into a gitignored directory inside the
       repo, verifies the download against a SHA-256 checksum committed in the repo, and fails
       with a clear message on a checksum mismatch or an unsupported platform.
-- [ ] `tools/check` installs the pinned CookCLI when it is missing; with `--offline` and no
+- [x] `tools/check` installs the pinned CookCLI when it is missing; with `--offline` and no
       installed binary, it fails with a message saying to run it once online.
-- [ ] Contract tests run the pinned `cook` against fixture recipes and a fixture `.menu`, and
+- [x] Contract tests run the pinned `cook` against fixture recipes and a fixture `.menu`, and
       fail if the JSON fields that `docs/design.md` relies on are missing or change type:
       parsed recipe metadata (`servings`, `time`, `tags`), per-ingredient name, quantity and
       unit, scaled quantities, and the shopping list for a `.menu` grouped by `aisle.conf`
       section with `pantry.conf` items removed.
-- [ ] `.claude/docs/cookcli-contract.md` records the observed JSON shapes and the pinned
+- [x] `.claude/docs/cookcli-contract.md` records the observed JSON shapes and the pinned
       version, and answers `docs/design.md` § 10 items that concern CookCLI; `docs/design.md`
       § 10 points to it for those items instead of listing them.
-- [ ] `.gitignore` covers the virtual environment, uv, mypy, ruff and pytest caches, and the
+- [x] `.gitignore` covers the virtual environment, uv, mypy, ruff and pytest caches, and the
       CookCLI install directory.
 
 ## Decisions
