@@ -1,7 +1,33 @@
 #!/usr/bin/env bash
 #
-# Placeholder for the merge gate: it fails so that no task can pass review
-# before task-001 replaces it. The contract for the real one is in
-# .claude/docs/pipeline.md § Checks.
-echo "tools/check is not configured yet: task-001 replaces this stub." >&2
-exit 1
+# The merge gate. Contract: .claude/docs/pipeline.md § Checks.
+set -euo pipefail
+
+install_flags=()
+for arg in "$@"; do
+  case "$arg" in
+    --smoke) ;; # The full run is fast enough that there is nothing to leave out.
+    --offline)
+      export UV_OFFLINE=1
+      install_flags+=(--offline)
+      ;;
+    *)
+      echo "usage: tools/check [--smoke] [--offline]" >&2
+      exit 2
+      ;;
+  esac
+done
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+if ! command -v uv >/dev/null; then
+  echo "tools/check: uv is not installed; see https://docs.astral.sh/uv/" >&2
+  exit 1
+fi
+
+uv sync --locked
+uv run --no-sync ruff format --check
+uv run --no-sync ruff check
+uv run --no-sync mypy
+uv run --no-sync python tools/install_cookcli.py "${install_flags[@]}"
+uv run --no-sync pytest

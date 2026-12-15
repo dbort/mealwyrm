@@ -47,3 +47,6 @@ venv/
 .coverage
 .coverage.*
 htmlcov/
+
+# Installed by tools/install_cookcli.py
+/.tools/

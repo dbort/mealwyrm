@@ -201,3 +201,11 @@ Each entry: question → answer → rationale/implications. Newest at the bottom
 - Later: ratings in planning, web/mobile UI, laptop sync, nutrition.
 - Never: cost tracking, breakfast/lunch, multi-user, per-person/frequency/day-of-week diet rules.
 - Requirements interview complete; architecture in `design.md`, milestones in `roadmap.md`.
+
+## D19: CookCLI does less than assumed (2026-12-14)
+- **Found** while pinning CookCLI (task-001): it never converts units, and `cook doctor validate`
+  misses several mistakes that corrupt amounts, such as an unclosed brace. Details:
+  `.claude/docs/cookcli-contract.md`.
+- **Implications:** our code converts units, and a recipe validator shared by `meals check` and
+  import adds checks for those mistakes to `cook doctor validate --strict`. This extends the
+  validation in D5 and D17.

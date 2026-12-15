@@ -10,7 +10,7 @@ tool can create and commit to.
 
 **Status:** Tasks task-001
 
-- [ ] task-001: scaffold the project, make `tools/check` real, pin CookCLI
+- [x] task-001: scaffold the project, make `tools/check` real, pin CookCLI
 
 Scope not yet covered by a task:
 - `meals init`: create an empty data directory (layout in `design.md` § 2) as a git repo.
@@ -24,7 +24,10 @@ and `meals init <dir>` creates a committed data directory.
 **Status:** Planned
 
 - Load and validate `meals.toml` and `packages.toml`.
-- `meals check`: `cook doctor` plus catalog coverage of every recipe ingredient.
+- `meals check`: the recipe validator plus catalog coverage of every recipe ingredient. The
+  validator is `cook doctor validate --strict` (the flag makes errors fail) plus our own checks
+  for the mistakes it misses (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts
+  silently). M3 reuses it.
 
 **Done when:** `meals check` reports each class of problem in a fixture data directory.
 
@@ -34,6 +37,18 @@ and `meals init <dir>` creates a committed data directory.
 
 - `cookcli.py` wrappers for recipe and shopping-list JSON, `menu.py`, `shopping.py` (package
   rounding, staples), `render.py` (bulleted Markdown, no tables).
+- `units.py`: CookCLI never converts units, so one item can need `g` and `lb` at once.
+- `cookcli.py` must surface CookCLI's warnings: some mean a wrong list with exit status 0
+  (`.claude/docs/cookcli-contract.md`).
+- Failsafe, required: never output a list that has a recipe's name in place of its ingredients
+  (`.claude/docs/cookcli-contract.md` § General). Stop with an error naming the recipe instead.
+  - Before running `cook shopping-list`, check every recipe reference, including those inside
+    recipes: the amount is absent, a plain factor or `%servings`, and a recipe scaled by
+    `%servings` has a whole number of `servings`.
+  - Afterwards, reject a list item named after a referenced recipe, unless a planned recipe
+    uses an ingredient of that name (a `pesto` recipe beside a jar of `pesto`).
+  - Test both against the pinned `cook`: if an upgrade changes how the failure looks, the
+    second check would stop working silently.
 
 **Done when:** a hand-written `.menu` renders a correct note end to end through CookCLI.
 
@@ -41,6 +56,7 @@ and `meals init <dir>` creates a committed data directory.
 
 **Status:** Planned
 
+- Validation reuses M1's recipe validator, and the prompt asks for what it enforces.
 - Extract (recipe-scrapers, file and stdin passthrough), prompt, `llm.py` running
   `llm_command`, `--manual`, validation with one retry, review in `$EDITOR`.
 - Verify early that `claude -p`, logged in with a Pro plan, can read image and PDF files.
@@ -65,6 +81,7 @@ Fast-follow to M3, needed to seed the recipe collection before real use.
 
 - Hard filters, waste score, randomized greedy fill plus local search, perishable ordering.
   UI-independent.
+- The weeknight limit needs our own parser for `time`, which CookCLI returns as written.
 
 **Done when:** property tests show constraints always hold and the search never scores worse
 than its greedy start.
@@ -95,4 +112,6 @@ than its greedy start.
 
 **Status:** Planned
 
-- `cook server` links, `--out-dir`, error-message pass, a user README.
+- `cook server` links; the README's server setup needs `--host` and `--cors-origin`
+  (`.claude/docs/cookcli-contract.md` § `cook server`).
+- `--out-dir`, error-message pass, a user README.

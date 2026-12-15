@@ -17,7 +17,9 @@ laptop ──ssh -t──▶ server
 ```
 
 Rule of thumb: if CookCLI can do it, shell out to CookCLI. Our code = planner + plan file +
-package rounding + Markdown + import glue.
+package rounding + unit conversion + Markdown + import glue. Read
+`.claude/docs/cookcli-contract.md` before writing code that calls `cook` or reads its output: it
+accepts several mistakes silently.
 
 ## 2. Data directory layout
 
@@ -28,7 +30,7 @@ meals-data/                     # git repo, path set by $MEALS_HOME or config
     meals.toml                  # ours: settings (below)
     packages.toml               # ours: package catalog
     aisle.conf                  # CookCLI: store sections + synonyms (canonical names)
-    pantry.conf                 # CookCLI: [staples] + [leftovers] (carryover, dated)
+    pantry.conf                 # CookCLI: staples list + [leftovers] (carryover, dated)
   menus/YYYY-MM-DD.menu         # accepted weekly plans (Cooklang .menu) = history
   feedback/YYYY-MM-DD.toml      # made/missed/rating/notes for that week
   staging/                      # bulk-import drafts awaiting review
@@ -69,8 +71,8 @@ contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 | `cli.py` | argparse entry point; subcommands below |
 | `config.py` | load/validate `meals.toml`, `packages.toml` (tomllib; tomlkit for writes) |
 | `cookcli.py` | the ONLY place that runs `cook`; typed wrappers + JSON parsing |
-| `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime |
-| `units.py` | quantity parsing (`400%g`), conversion to a package's unit using CookCLI-normalized amounts + catalog `each`/`cup` |
+| `recipes.py` | recipe index: metadata + per-serving ingredient amounts (via `cook recipe -f json`), cached by mtime; the recipe validator shared by `check` and `import` |
+| `units.py` | quantity parsing (`400%g`), conversion of CookCLI's unnormalized amounts to a package's unit, using catalog `each`/`cup` |
 | `catalog.py` | package lookup, best package combo for a need, `contains`, keeps_days |
 | `waste.py` | waste score for a set of (recipe, servings) |
 | `planner.py` | constraint filtering + local search; UI-independent |
@@ -85,7 +87,8 @@ contains = []          # e.g. ["meat"], ["gluten"], ["shellfish"]
 | `store.py` | hidden git: auto-commit after mutating commands |
 | `ingest/` | `extract.py` (recipe-scrapers, PDF/image passthrough), `llm.py` (runs `llm_command`, JSON in/out, `--manual`), `prompt.md`, `review.py` |
 
-Dependencies: Python ≥ 3.11, `recipe-scrapers`, `requests`, `tomlkit`; dev: `pytest`.
+Dependencies: `recipe-scrapers`, `requests`, `tomlkit`. `pyproject.toml` owns the minimum Python
+version and the dev tools.
 External binaries: CookCLI (pinned version, installed by a setup script), git, `claude` (optional).
 
 ## 4. Commands
@@ -96,7 +99,7 @@ meals import <url|file|-> [--manual]                            # single import,
 meals import --bulk <file-of-urls|dir>                          # fast-follow: drafts → staging/
 meals review                                                    # fast-follow: walk staging/ drafts
 meals rate <recipe> <1-5> ["note"]
-meals check                                                     # cook doctor + catalog checks
+meals check                                                     # recipe validator + catalog checks
 meals note [--week ...] [--out-dir DIR]                         # re-render an accepted week
 ```
 
@@ -169,7 +172,9 @@ portions, malformed token, edited header/section markers, package line for ingre
    `{ "slug", "cook": "<.cook text>", "catalog": {<new entries TOML>}, "aisle": {...} }`.
 3. Run `llm_command` (stdin prompt; images/PDFs via file path + narrowly allowed Read tool) or
    `--manual` (print prompt, read pasted reply).
-4. Validate: `cook doctor validate` on a temp dir + catalog coverage + TOML parse. One retry with
+4. Validate: the recipe validator on a temp dir + catalog coverage + TOML parse. The validator
+   runs `cook doctor validate --strict` and adds our own checks for the mistakes it misses
+   (`.claude/docs/cookcli-contract.md` § Mistakes CookCLI accepts silently). One retry with
    errors appended.
 5. Review in editor: recipe text + proposed catalog/aisle entries in one file; strict re-validate.
 6. Write files, commit.
@@ -188,11 +193,8 @@ across drafts); `meals review` walks drafts one at a time (resumable).
 - Fixture data repo with ~10 recipes + catalog under `tests/fixtures/`.
 
 ## 10. Open implementation questions
-- Exact CookCLI JSON shapes for `recipe` and `shopping-list` (inspect pinned version in M0).
-- Does `cook shopping-list` accept a `.menu` + `-f json` in the pinned version with scaling refs?
-- Does CookCLI expose unit-normalized amounts, or do we normalize ourselves (`units.py`)?
+- CookCLI's JSON shapes, `.menu` support, units, server URLs and `pantry.conf` rules are
+  settled in `.claude/docs/cookcli-contract.md`.
 - `claude -p` with Pro login: reading images/PDFs; JSON output wrapper format; timeouts.
-- Recipe slugs: filename = slug; how `cook server` URLs map to them (for links).
-- Carryover in `pantry.conf`: section naming and whether CookCLI tolerates extra attributes.
 - Plan file: allow day labels as comments for readability (e.g. `keep x  # Mon`), regenerated,
   ignored by parser?
