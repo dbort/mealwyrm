@@ -83,3 +83,9 @@ before any code depends on them.
 
 ### Round 2: APPROVED
 - **N1: The validation advice misses an unclosed brace** (`.claude/docs/cookcli-contract.md:17`): `Use @rice{1%kg` passes `cook recipe` and `cook shopping-list` with no warning and gives `rice` a null quantity; with a later ingredient on the line, that ingredient disappears into the unit. The import validator (`docs/design.md` § 8 step 4) must check for stray braces itself.
+
+### Round 3: REJECTED
+- **F1: The docs reject `cook doctor validate` without accounting for its `--strict` flag** (`.claude/docs/cookcli-contract.md:17`, `docs/decisions.md:206`, `docs/roadmap.md:28`, `docs/design.md:174`): with `--strict` it exits 1 on parse errors, dangling references, ignored front matter and unsupported `servings`. Blocks because D19 logs a wrong reason for replacing it, and the docs lead to code one flag makes unnecessary ("Reuse before building"). Our own checks are still needed for what `--strict` misses.
+- **N1: "No warning from any `cook` command" is false for missing `servings`** (`.claude/docs/cookcli-contract.md:24`): `cook shopping-list` warns on a menu that scales such a recipe.
+- **N2: The architecture diagram still lists `doctor` among the `cook` calls** (`docs/design.md:12`): settle together with F1.
+- **N3: One rewritten bullet is not wrapped** (`docs/requirements.md:167`).
